@@ -5,7 +5,7 @@
     enable = true;
     autocd = true;
 
-    # autosuggestion.enable = true;
+    autosuggestion.enable = true;
 
     history = {
       expireDuplicatesFirst = true;
@@ -13,20 +13,14 @@
 
     plugins = [
       {
-        name = "zsh-autosuggestions";
-        src = pkgs.zsh-autosuggestions;
-      }
-      {
         name = "zsh-completions";
-        src = pkgs.zsh-completions;
+        src = "${pkgs.zsh-completions}/share/zsh/site-functions";
       }
     ];
 
     oh-my-zsh = {
       enable = true;
       plugins = [
-        "zsh-autosuggestions"
-        "zsh-completions"
         "gitfast"
         "git-extras"
         "gradle"

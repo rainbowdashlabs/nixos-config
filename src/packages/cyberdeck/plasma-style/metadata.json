@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Description": "Cyberdeck: dark panels and popups with cut corners and neon edges",
+        "EnabledByDefault": true,
+        "Id": "cyberdeck",
+        "Name": "Cyberdeck",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-API": "5.0"
+}

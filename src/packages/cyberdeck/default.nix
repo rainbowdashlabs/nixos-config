@@ -3,9 +3,10 @@
   splash, lock screen and desktop. Bundles Orbitron and Rajdhani (OFL) from google/fonts and the
   original sigil and wordmark.
 
-  `share/cyberdeck/shared` holds the QML components the greeter and the lock screen are built from,
-  `share/cyberdeck/assets` the SVG artwork.
+  `share/cyberdeck/shared` holds the QML components the greeter, splash and lock screen are built
+  from, `share/cyberdeck/assets` the SVG artwork.
   `share/sddm/themes/cyberdeck` is the greeter, with its own copy of the components.
+  `share/plasma/look-and-feel/dev.chojo.cyberdeck` holds the login splash, again with its own copy.
   The licence covers the bundled fonts.
 */
 { pkgs }:
@@ -69,6 +70,11 @@ pkgs.stdenvNoCC.mkDerivation {
     install -d $out/share/sddm/themes/cyberdeck
     cp sddm/* $out/share/sddm/themes/cyberdeck/
     cp -rL $out/share/cyberdeck/shared $out/share/sddm/themes/cyberdeck/components
+
+    lnf=$out/share/plasma/look-and-feel/dev.chojo.cyberdeck
+    install -d $lnf
+    cp -r lookandfeel/* $lnf/
+    cp -rL $out/share/cyberdeck/shared $lnf/contents/components
 
     runHook postInstall
   '';

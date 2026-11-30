@@ -1,0 +1,224 @@
+Window.SetBackgroundTopColor(0.039, 0.039, 0.071);
+Window.SetBackgroundBottomColor(0.039, 0.039, 0.071);
+
+segments = 25;
+segmentWidth = 18;
+segmentGap = 4;
+barWidth = segments * segmentWidth + (segments - 1) * segmentGap;
+
+sigilImage = Image("sigil.png");
+wordmarkImage = Image("wordmark.png");
+wordmarkCyanImage = Image("wordmark-cyan.png");
+wordmarkMagentaImage = Image("wordmark-magenta.png");
+ruleImage = Image("rule.png");
+labelBootImage = Image("label-boot.png");
+labelOnlineImage = Image("label-online.png");
+labelShutdownImage = Image("label-shutdown.png");
+booting = Plymouth.GetMode() == "boot";
+segmentOnImage = Image("segment-on.png");
+segmentOffImage = Image("segment-off.png");
+segmentFullImage = Image("segment-full.png");
+
+totalHeight = sigilImage.GetHeight() + 24 + wordmarkImage.GetHeight() + 12 + ruleImage.GetHeight() + 28
+    + segmentOnImage.GetHeight() + 14 + labelBootImage.GetHeight();
+centerX = Window.GetX() + Window.GetWidth() / 2;
+top = Window.GetY() + Window.GetHeight() / 2 - totalHeight / 2;
+
+sigilY = top;
+wordmarkY = sigilY + sigilImage.GetHeight() + 24;
+ruleY = wordmarkY + wordmarkImage.GetHeight() + 12;
+barY = ruleY + ruleImage.GetHeight() + 28;
+labelY = barY + segmentOnImage.GetHeight() + 14;
+barX = centerX - barWidth / 2;
+
+sigil = Sprite(sigilImage);
+sigil.SetX(centerX - sigilImage.GetWidth() / 2);
+sigil.SetOpacity(0);
+
+wordmarkX = centerX - wordmarkImage.GetWidth() / 2;
+wordmarkMagenta = Sprite(wordmarkMagentaImage);
+wordmarkMagenta.SetPosition(wordmarkX, wordmarkY, 1);
+wordmarkMagenta.SetOpacity(0);
+wordmarkCyan = Sprite(wordmarkCyanImage);
+wordmarkCyan.SetPosition(wordmarkX, wordmarkY, 2);
+wordmarkCyan.SetOpacity(0);
+wordmark = Sprite(wordmarkImage);
+wordmark.SetPosition(wordmarkX, wordmarkY, 3);
+wordmark.SetOpacity(0);
+
+rule = Sprite(ruleImage);
+rule.SetPosition(centerX - ruleImage.GetWidth() / 2, ruleY, 1);
+rule.SetOpacity(0);
+
+for (i = 0; i < segments; i++)
+  {
+    segment[i] = Sprite(segmentOffImage);
+    segment[i].SetPosition(barX + i * (segmentWidth + segmentGap), barY, 1);
+    segment[i].SetOpacity(0);
+  }
+
+if (booting) label = Sprite(labelBootImage);
+else label = Sprite(labelShutdownImage);
+label.SetPosition(barX, labelY, 1);
+label.SetOpacity(0);
+labelOnline = 0;
+shownLit = -1;
+shownFull = 0;
+
+frame = 0;
+glitchFrames = 0;
+nextGlitch = 180;
+targetProgress = 0;
+shownProgress = 0;
+
+fun clamp(value, low, high)
+  {
+    if (value < low) return low;
+    if (value > high) return high;
+    return value;
+  }
+
+fun startGlitch(length)
+  {
+    global.glitchFrames = length;
+    global.nextGlitch = global.frame + 150 + Math.Int(Math.Random() * 250);
+  }
+
+fun animateWordmark()
+  {
+    if (frame == 30) startGlitch(12);
+    if (frame > 30 && frame >= nextGlitch) startGlitch(6);
+
+    if (glitchFrames > 0)
+      {
+        split = Math.Int((Math.Random() - 0.5) * 12);
+        jitter = Math.Int((Math.Random() - 0.5) * 6);
+        wordmarkMagenta.SetX(wordmarkX + split);
+        wordmarkCyan.SetX(wordmarkX - split);
+        wordmark.SetX(wordmarkX + jitter);
+        wordmarkMagenta.SetOpacity(0.8);
+        wordmarkCyan.SetOpacity(0.8);
+        global.glitchFrames--;
+      }
+    else
+      {
+        wordmark.SetX(wordmarkX);
+        wordmarkMagenta.SetOpacity(0);
+        wordmarkCyan.SetOpacity(0);
+      }
+  }
+
+fun animateBar()
+  {
+    global.shownProgress += (targetProgress - shownProgress) * 0.2;
+    lit = Math.Int(shownProgress * segments + 0.0001);
+    full = lit >= segments;
+    if (lit == shownLit && full == shownFull) return;
+    global.shownLit = lit;
+    global.shownFull = full;
+    for (i = 0; i < segments; i++)
+      {
+        if (i >= lit) segment[i].SetImage(segmentOffImage);
+        else if (full) segment[i].SetImage(segmentFullImage);
+        else segment[i].SetImage(segmentOnImage);
+      }
+    if (full && !labelOnline)
+      {
+        label.SetImage(labelOnlineImage);
+        global.labelOnline = 1;
+      }
+  }
+
+/**
+  Runs every frame: the sigil fades in, the wordmark comes up with a chromatic glitch and glitches
+  again now and then, and while booting the 25-segment bar follows the boot progress, turning
+  magenta when full. At shutdown and reboot there is no progress, so the bar stays hidden and the
+  label shows "SHUTTING DOWN".
+*/
+fun refresh()
+  {
+    global.frame++;
+    intro = clamp(frame / 40, 0, 1);
+    sigil.SetY(sigilY + (1 - intro) * 20);
+    sigil.SetOpacity(intro);
+
+    if (frame >= 30)
+      {
+        reveal = clamp((frame - 30) / 20, 0, 1);
+        wordmark.SetOpacity(reveal);
+        rule.SetOpacity(reveal);
+        label.SetOpacity(reveal);
+        if (booting)
+          for (i = 0; i < segments; i++)
+            segment[i].SetOpacity(reveal);
+        animateWordmark();
+      }
+
+    if (booting) animateBar();
+  }
+
+fun bootProgress(duration, progress)
+  {
+    global.targetProgress = clamp(progress, 0, 1);
+  }
+
+fun quit()
+  {
+    if (!booting) return;
+    global.targetProgress = 1;
+    global.shownProgress = 1;
+    animateBar();
+  }
+
+Plymouth.SetRefreshFunction(refresh);
+Plymouth.SetBootProgressFunction(bootProgress);
+Plymouth.SetQuitFunction(quit);
+
+fun showText(sprite, text, y, red, green, blue)
+  {
+    image = Image.Text(text, red, green, blue);
+    sprite.SetImage(image);
+    sprite.SetPosition(centerX - image.GetWidth() / 2, y, 10);
+    sprite.SetOpacity(1);
+  }
+
+promptSprite = Sprite();
+messageSprite = Sprite();
+
+/**
+  Shows a password prompt as plain text with one star per typed character, so a passphrase prompt
+  is never hidden behind the splash.
+*/
+fun displayPassword(prompt, bullets)
+  {
+    stars = "";
+    for (i = 0; i < bullets; i++)
+      stars += "*";
+    showText(promptSprite, prompt + "  " + stars, labelY + 48, 0.0, 0.94, 1.0);
+  }
+
+fun displayQuestion(prompt, entry)
+  {
+    showText(promptSprite, prompt + "  " + entry, labelY + 48, 0.0, 0.94, 1.0);
+  }
+
+fun displayNormal()
+  {
+    promptSprite.SetOpacity(0);
+  }
+
+fun displayMessage(text)
+  {
+    showText(messageSprite, text, labelY + 80, 0.36, 0.44, 0.5);
+  }
+
+fun hideMessage(text)
+  {
+    messageSprite.SetOpacity(0);
+  }
+
+Plymouth.SetDisplayPasswordFunction(displayPassword);
+Plymouth.SetDisplayQuestionFunction(displayQuestion);
+Plymouth.SetDisplayNormalFunction(displayNormal);
+Plymouth.SetMessageFunction(displayMessage);
+Plymouth.SetHideMessageFunction(hideMessage);

@@ -9,6 +9,8 @@
   `share/plasma/look-and-feel/dev.chojo.cyberdeck` holds the login splash, again with its own copy.
   `share/plasma/shells/dev.chojo.cyberdeck` is a shell package that only carries the lock screen;
   kscreenlocker takes its lock screen from the shell named in `PLASMA_DEFAULT_SHELL`.
+  `share/plymouth/themes/cyberdeck` is the boot splash, a Plymouth script theme with its artwork
+  rendered from SVG at build time.
   The licence covers the bundled fonts.
 */
 { pkgs }:
@@ -45,6 +47,9 @@ let
       googleFont "rajdhani/OFL.txt" "OFL-Rajdhani.txt"
         "sha256-9i7zV9Ohw9J+3TWm4bo1DoqNE0mXl5ZO6t778LOxXR8=";
   };
+  fontDir = pkgs.linkFarm "cyberdeck-fonts" (
+    pkgs.lib.mapAttrsToList (name: path: { inherit name path; }) fonts
+  );
   installAll =
     files: dir:
     pkgs.lib.concatStringsSep "\n" (
@@ -56,6 +61,10 @@ pkgs.stdenvNoCC.mkDerivation {
   version = "1.0.0";
 
   src = ./.;
+
+  nativeBuildInputs = [ pkgs.librsvg ];
+
+  FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ fontDir ]; };
 
   dontBuild = true;
 
@@ -82,6 +91,27 @@ pkgs.stdenvNoCC.mkDerivation {
     install -d $lock
     cp -r lockscreen/* $lock/
     cp -rL $out/share/cyberdeck/shared $lock/contents/components
+
+    export XDG_CACHE_HOME=$TMPDIR
+    theme=$out/share/plymouth/themes/cyberdeck
+    install -d $theme
+    substitute plymouth/cyberdeck.plymouth $theme/cyberdeck.plymouth --replace-fail @themeDir@ $theme
+    cp plymouth/cyberdeck.script $theme/
+    fill() {
+      sed -e "s|@fill@|$2|" -e "s|@text@|''${3:-}|" "plymouth/$1.svg.in" > "$TMPDIR/$1.svg"
+      rsvg-convert "$TMPDIR/$1.svg" -o "$4"
+    }
+    rsvg-convert -w 160 -h 160 assets/sigil.svg -o $theme/sigil.png
+    rsvg-convert plymouth/rule.svg -o $theme/rule.png
+    fill wordmark "#fcee0a" "" $theme/wordmark.png
+    fill wordmark "#00f0ff" "" $theme/wordmark-cyan.png
+    fill wordmark "#ff2a6d" "" $theme/wordmark-magenta.png
+    fill label "#00f0ff" "BOOT SEQUENCE // INITIALIZING" $theme/label-boot.png
+    fill label "#ff2a6d" "SYSTEMS ONLINE" $theme/label-online.png
+    fill label "#ff2a6d" "SHUTTING DOWN // LINK SEVERED" $theme/label-shutdown.png
+    fill segment "#fcee0a" "" $theme/segment-on.png
+    fill segment "#23230f" "" $theme/segment-off.png
+    fill segment "#ff2a6d" "" $theme/segment-full.png
 
     runHook postInstall
   '';

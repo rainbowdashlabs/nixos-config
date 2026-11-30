@@ -1,6 +1,7 @@
 /**
-  The Cyberdeck look on every host: the SDDM greeter theme, the look-and-feel package with the
-  login splash, and the lock screen.
+  The Cyberdeck look on every host: the Plymouth boot splash with a quiet boot, the SDDM greeter
+  theme, the look-and-feel package with the login splash, and the lock screen. The boot
+  runs on the systemd initrd, so `quiet` alone keeps it silent.
 
   kscreenlocker takes its lock screen from the Plasma shell package named in
   `PLASMA_DEFAULT_SHELL`. plasmashell reads the same variable, so it is set only for the services
@@ -30,6 +31,18 @@ in
   environment.systemPackages = [ cyberdeck ];
 
   services.displayManager.sddm.theme = "cyberdeck";
+
+  boot.plymouth = {
+    enable = true;
+    themePackages = [ cyberdeck ];
+    theme = "cyberdeck";
+  };
+  boot.consoleLogLevel = 3;
+  boot.kernelParams = [
+    "quiet"
+    "rd.udev.log_level=3"
+    "udev.log_priority=3"
+  ];
 
   systemd.user.units = lib.genAttrs [
     "plasma-kwin_wayland.service"

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Cyberdeck
+Description=Cyberdeck boot splash: sigil, glitching wordmark and a segmented progress bar
+ModuleName=script
+
+[script]
+ImageDir=@themeDir@
+ScriptFile=@themeDir@/cyberdeck.script

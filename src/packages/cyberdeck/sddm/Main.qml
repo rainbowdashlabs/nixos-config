@@ -75,82 +75,17 @@ Rectangle {
         onPositionChanged: root.wake()
     }
 
-    Row {
-        id: brand
+    Brand {
         x: 48
         y: 40
-        spacing: 18
-
-        Sigil {
-            id: sigil
-            width: 64
-            height: 64
-            drawProgress: 0
-            NumberAnimation on drawProgress { from: 0; to: 1; duration: 900; easing.type: Easing.OutCubic }
-        }
-
-        Column {
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
-
-            GlitchText {
-                id: wordmark
-                text: "CYBERDECK"
-                color: Deck.yellow
-                font.family: Deck.headingFont
-                font.pixelSize: 26
-                font.weight: Font.Black
-                font.letterSpacing: 6
-                autoGlitch: backdrop.active
-                Component.onCompleted: typeOut()
-            }
-
-            Text {
-                text: "NEURAL ACCESS TERMINAL // " + sddm.hostName.toUpperCase()
-                color: Deck.dim
-                font.family: Deck.headingFont
-                font.pixelSize: 10
-                font.letterSpacing: 3
-            }
-        }
+        subtitle: "NEURAL ACCESS TERMINAL // " + sddm.hostName.toUpperCase()
+        animated: backdrop.active
     }
 
-    Column {
+    Clock {
         anchors.right: parent.right
         anchors.rightMargin: 48
         y: 40
-        spacing: 2
-
-        Text {
-            id: clock
-            anchors.right: parent.right
-            color: Deck.cyan
-            font.family: Deck.headingFont
-            font.pixelSize: 40
-            font.weight: Font.Bold
-            font.letterSpacing: 4
-        }
-
-        Text {
-            id: date
-            anchors.right: parent.right
-            color: Deck.dim
-            font.family: Deck.headingFont
-            font.pixelSize: 12
-            font.letterSpacing: 3
-        }
-
-        Timer {
-            interval: 1000
-            running: true
-            repeat: true
-            triggeredOnStart: true
-            onTriggered: {
-                const now = new Date();
-                clock.text = Qt.formatTime(now, "HH:mm");
-                date.text = Qt.formatDate(now, "ddd dd.MM.yyyy").toUpperCase();
-            }
-        }
     }
 
     PasswordPanel {
@@ -160,7 +95,7 @@ Rectangle {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -root.height * 0.06
         focus: root.primary
-        hostName: sddm.hostName
+        title: sddm.hostName
         userName: users.currentItem ? users.currentItem.displayName : ""
         avatar: users.currentItem ? root.ownPicture(users.currentItem.avatar) : ""
         capsLock: keyboard.capsLock
@@ -178,7 +113,10 @@ Rectangle {
         onNextUser: root.userIndex = root.cycle(root.userIndex, users.count, 1)
 
         onPasswordChanged: root.wake()
-        Keys.onPressed: root.wake()
+        Keys.onPressed: event => {
+            root.wake();
+            event.accepted = false;
+        }
     }
 
     Text {

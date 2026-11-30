@@ -7,6 +7,8 @@
   from, `share/cyberdeck/assets` the SVG artwork.
   `share/sddm/themes/cyberdeck` is the greeter, with its own copy of the components.
   `share/plasma/look-and-feel/dev.chojo.cyberdeck` holds the login splash, again with its own copy.
+  `share/plasma/shells/dev.chojo.cyberdeck` is a shell package that only carries the lock screen;
+  kscreenlocker takes its lock screen from the shell named in `PLASMA_DEFAULT_SHELL`.
   The licence covers the bundled fonts.
 */
 { pkgs }:
@@ -75,6 +77,11 @@ pkgs.stdenvNoCC.mkDerivation {
     install -d $lnf
     cp -r lookandfeel/* $lnf/
     cp -rL $out/share/cyberdeck/shared $lnf/contents/components
+
+    lock=$out/share/plasma/shells/dev.chojo.cyberdeck
+    install -d $lock
+    cp -r lockscreen/* $lock/
+    cp -rL $out/share/cyberdeck/shared $lock/contents/components
 
     runHook postInstall
   '';

@@ -1,12 +1,13 @@
 import QtQuick
 
 /**
-  The access panel of the greeter and the lock screen: host name, user with avatar, password field,
-  status line and the submit button.
+  The access panel of the greeter and the lock screen: caption and title, user with avatar, password
+  field, status line and the submit button.
 
   The panel reveals itself when it is created unless `revealOnStart` is off. The host drives it
   through `reveal()`, `busy()`, `deny(message)`, `grant(message)` and `reset()`, and receives
-  `submitted(password)`; `phase` reflects the state those calls set. `canSwitchUser` shows arrows
+  `submitted(password)`; `phase` reflects the state those calls set. `notify(message)` shows a
+  message in the status line without changing the state. `canSwitchUser` shows arrows
   that emit `previousUser` and `nextUser`; arrow keys in the empty password field do the same.
   `animated` stops the endless animations (cursor blink, title glitch); hosts bind it to their
   backdrop's idle state.
@@ -14,7 +15,8 @@ import QtQuick
 FocusScope {
     id: root
 
-    property string hostName
+    property string title
+    property string caption: "// ACCESS NODE"
     property string userName
     property url avatar
     property string idleMessage: "AWAITING CREDENTIALS"
@@ -66,6 +68,10 @@ FocusScope {
         clearDenial();
         input.text = "";
         input.forceActiveFocus();
+    }
+
+    function notify(message) {
+        status.text = message.toUpperCase();
     }
 
     function clearDenial() {
@@ -127,7 +133,7 @@ FocusScope {
 
                 Text {
                     id: header
-                    text: "// ACCESS NODE"
+                    text: root.caption
                     color: Deck.yellow
                     font.family: Deck.headingFont
                     font.pixelSize: 11
@@ -139,7 +145,7 @@ FocusScope {
                     anchors.top: header.bottom
                     anchors.topMargin: 4
                     width: parent.width
-                    text: root.hostName.toUpperCase()
+                    text: root.title.toUpperCase()
                     color: Deck.text
                     font.family: Deck.headingFont
                     font.pixelSize: 30
@@ -313,10 +319,13 @@ FocusScope {
                 Column {
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - submitButton.width - 16
                     spacing: 2
 
                     Text {
                         id: status
+                        width: parent.width
+                        elide: Text.ElideRight
                         text: root.idleMessage
                         color: root.phase === "idle" ? Deck.dim : root.accent
                         font.family: Deck.headingFont
@@ -335,6 +344,7 @@ FocusScope {
                 }
 
                 HudButton {
+                    id: submitButton
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.submitLabel

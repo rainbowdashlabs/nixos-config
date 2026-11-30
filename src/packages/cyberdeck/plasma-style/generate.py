@@ -23,7 +23,6 @@ from svgparts import (
     ACCENT,
     ALERT,
     DIM,
-    HIGHLIGHT,
     PRIMARY,
     SURFACE,
     document,
@@ -58,13 +57,18 @@ POSITIONS = {
 
 @dataclasses.dataclass(frozen=True)
 class Frame:
-    """How one prefixed frame looks."""
+    """How one prefixed frame looks.
+
+    `cut` names the cut corners; only "topleft" and "bottomright" are drawn. A state bar along the
+    top or bottom of a cut frame stops short of the side edges, so a popup heading leaves the
+    popup's own edges and cut corner alone.
+    """
 
     fill: str
     fill_alpha: float
     edge: str | None = None
     edge_alpha: float = 0.0
-    cut: bool = True
+    cut: tuple = ("topleft", "bottomright")
     bar: str | None = None
     bar_side: str = "bottom"
     margin: int = CELL - 2
@@ -73,7 +77,7 @@ class Frame:
 
 def cut_at(position, frame):
     """Returns whether the frame has a cut corner at this position."""
-    return frame.cut and position in ("topleft", "bottomright")
+    return position in frame.cut
 
 
 def outline(position):
@@ -148,7 +152,11 @@ def cell_body(position, frame, solid):
         if cut_at(position, frame):
             body += polygon(diagonal_line(position), frame.edge, frame.edge_alpha)
     if frame.bar and touches(position, frame.bar_side):
-        body += rectangle(*bar_rectangle(frame.bar_side), frame.bar, 1)
+        x, y, width, height = bar_rectangle(frame.bar_side)
+        if frame.cut and frame.bar_side in ("top", "bottom") and position != frame.bar_side:
+            inset = LINE if position.endswith("left") else 0
+            x, width = x + inset, width - LINE
+        body += rectangle(x, y, width, height, frame.bar, 1)
     return body
 
 
@@ -296,20 +304,20 @@ def surfaces(opaque):
             SURFACE, alpha(0.86), PRIMARY, 0.75, margin=4, glow=PRIMARY
         ),
         "dialogs/background.svg": Frame(SURFACE, alpha(0.92), PRIMARY, 0.8, glow=PRIMARY),
-        "widgets/background.svg": Frame(SURFACE, alpha(0.88), HIGHLIGHT, 0.55, glow=HIGHLIGHT),
-        "widgets/tooltip.svg": Frame(SURFACE, alpha(0.95), HIGHLIGHT, 0.8, glow=HIGHLIGHT),
+        "widgets/background.svg": Frame(SURFACE, alpha(0.88), PRIMARY, 0.55, glow=PRIMARY),
+        "widgets/tooltip.svg": Frame(SURFACE, alpha(0.95), PRIMARY, 0.8, glow=PRIMARY),
     }
 
 
 def task_frames():
     """Returns the task manager states for every panel location, the bar facing the screen edge."""
     states = {
-        "normal": Frame(SURFACE, 0.0, cut=False, margin=4),
-        "hover": Frame(PRIMARY, 0.12, cut=False, bar=PRIMARY, margin=4),
-        "focus": Frame(HIGHLIGHT, 0.12, cut=False, bar=HIGHLIGHT, margin=4),
-        "attention": Frame(ALERT, 0.18, cut=False, bar=ALERT, margin=4),
-        "minimized": Frame(SURFACE, 0.0, cut=False, bar=DIM, margin=4),
-        "progress": Frame(PRIMARY, 0.28, cut=False, margin=4),
+        "normal": Frame(SURFACE, 0.0, cut=(), margin=4),
+        "hover": Frame(ACCENT, 0.12, cut=(), bar=ACCENT, margin=4),
+        "focus": Frame(PRIMARY, 0.12, cut=(), bar=PRIMARY, margin=4),
+        "attention": Frame(ALERT, 0.18, cut=(), bar=ALERT, margin=4),
+        "minimized": Frame(SURFACE, 0.0, cut=(), bar=DIM, margin=4),
+        "progress": Frame(PRIMARY, 0.28, cut=(), margin=4),
     }
     locations = {"": "bottom", "north-": "top", "west-": "left", "east-": "right"}
     return [
@@ -320,10 +328,13 @@ def task_frames():
 
 
 def heading_frames():
-    """Returns the plasmoid popup header and footer: faint fill, cyan rule towards the content."""
+    """Returns the plasmoid popup header and footer: faint fill, off-magenta rule to the content."""
     return [
-        ("header-", Frame(HIGHLIGHT, 0.06, cut=False, bar=HIGHLIGHT, bar_side="bottom", margin=6)),
-        ("footer-", Frame(HIGHLIGHT, 0.06, cut=False, bar=HIGHLIGHT, bar_side="top", margin=6)),
+        ("header-", Frame(ACCENT, 0.06, cut=("topleft",), bar=ACCENT, bar_side="bottom", margin=6)),
+        (
+            "footer-",
+            Frame(ACCENT, 0.06, cut=("bottomright",), bar=ACCENT, bar_side="top", margin=6),
+        ),
     ]
 
 

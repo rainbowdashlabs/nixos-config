@@ -1,5 +1,5 @@
 /**
-  The Cyberdeck theme: a cyberpunk look in off-magenta and cyan with yellow accents for boot, login,
+  The Cyberdeck theme: a cyberpunk look in cyan with off-magenta accents for boot, login,
   splash, lock screen and desktop. Bundles Orbitron and Rajdhani (OFL) from google/fonts and the
   original sigil and wordmark.
 
@@ -131,11 +131,11 @@ pkgs.stdenvNoCC.mkDerivation {
     fill wordmark "#00f0ff" "" $theme/wordmark-cyan.png
     fill wordmark "#ff2a6d" "" $theme/wordmark-magenta.png
     fill label "#00f0ff" "BOOT SEQUENCE // INITIALIZING" $theme/label-boot.png
-    fill label "#fcee0a" "SYSTEMS ONLINE" $theme/label-online.png
-    fill label "#ec4f8e" "SHUTTING DOWN // LINK SEVERED" $theme/label-shutdown.png
-    fill segment "#ec4f8e" "" $theme/segment-on.png
-    fill segment "#28141f" "" $theme/segment-off.png
-    fill segment "#00f0ff" "" $theme/segment-full.png
+    fill label "#ec4f8e" "SYSTEMS ONLINE" $theme/label-online.png
+    fill label "#00f0ff" "SHUTTING DOWN // LINK SEVERED" $theme/label-shutdown.png
+    fill segment "#00f0ff" "" $theme/segment-on.png
+    fill segment "#0d2a30" "" $theme/segment-off.png
+    fill segment "#ec4f8e" "" $theme/segment-full.png
 
     runHook postInstall
   '';

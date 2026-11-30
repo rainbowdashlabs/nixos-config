@@ -81,7 +81,7 @@ Rectangle {
                 width: root.width
                 height: root.height / 14
                 y: index * height
-                color: index % 3 === 0 ? Deck.primary : index % 3 === 1 ? Deck.background : Deck.highlight
+                color: index % 3 === 0 ? Deck.accent : index % 3 === 1 ? Deck.background : Deck.primary
                 opacity: index % 3 === 1 ? 0.9 : 0.35
                 x: (index % 2 ? 1 : -1) * root.width * (0.2 + (index * 37 % 11) / 14) * tear.spread
             }
@@ -93,7 +93,7 @@ Rectangle {
         anchors.centerIn: parent
         visible: opacity > 0
         text: "ACCESS GRANTED"
-        color: Deck.highlight
+        color: Deck.accent
         font.family: Deck.headingFont
         font.pixelSize: 44
         font.weight: Font.Black
@@ -135,7 +135,7 @@ Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 typed: 0
                 text: "CYBERDECK"
-                color: Deck.primary
+                color: Deck.accent
                 font.family: Deck.headingFont
                 font.pixelSize: 40
                 font.weight: Font.Black
@@ -157,7 +157,7 @@ Rectangle {
                         readonly property bool lit: (index + 1) / segments.count <= root.progress + 0.001
                         width: (bar.width - bar.spacing * (segments.count - 1)) / segments.count
                         height: bar.height
-                        color: lit ? (root.complete ? Deck.highlight : Deck.primary) : Deck.alpha(Deck.primary, 0.12)
+                        color: lit ? (root.complete ? Deck.accent : Deck.primary) : Deck.alpha(Deck.primary, 0.12)
                         Behavior on color { ColorAnimation { duration: 120 } }
                     }
                 }
@@ -171,7 +171,7 @@ Rectangle {
                     id: status
                     anchors.left: parent.left
                     text: root.stageLines[root.shownStage - 1]
-                    color: root.complete ? Deck.accent : Deck.highlight
+                    color: root.complete ? Deck.accent : Deck.primary
                     font.family: Deck.headingFont
                     font.pixelSize: 14
                     font.letterSpacing: 4

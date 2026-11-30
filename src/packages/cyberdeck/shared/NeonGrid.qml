@@ -41,7 +41,7 @@ Item {
 
         ShapePath {
             fillColor: "transparent"
-            strokeColor: Deck.alpha(Deck.highlight, 0.4)
+            strokeColor: Deck.alpha(Deck.primary, 0.4)
             strokeWidth: 1.5
             PathMultiline { paths: root.rayLines }
         }
@@ -56,7 +56,7 @@ Item {
             height: 1.5
             y: root.horizonY + root.floorHeight * 0.6 / Math.max(depth, 0.2)
             visible: depth > 0.2
-            color: Deck.alpha(Deck.primary, 0.5)
+            color: Deck.alpha(Deck.accent, 0.5)
         }
     }
 
@@ -82,7 +82,7 @@ Item {
         y: root.horizonY - height
         gradient: Gradient {
             GradientStop { position: 0; color: "transparent" }
-            GradientStop { position: 1; color: Deck.alpha(Deck.primary, 0.16) }
+            GradientStop { position: 1; color: Deck.alpha(Deck.accent, 0.16) }
         }
     }
 
@@ -90,6 +90,6 @@ Item {
         width: parent.width
         height: 2
         y: root.horizonY
-        color: Deck.primary
+        color: Deck.accent
     }
 }

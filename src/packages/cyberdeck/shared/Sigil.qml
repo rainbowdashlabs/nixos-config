@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 
 /**
-  The Cyberdeck sigil: an off-magenta hexagon with a cyan inner hexagon and a yellow notch.
+  The Cyberdeck sigil: a cyan hexagon with an off-magenta inner hexagon and a yellow notch.
   `drawProgress` traces it in like a frame.
 */
 Item {
@@ -31,15 +31,15 @@ Item {
         }
 
         ShapePath {
-            fillColor: Deck.alpha(Deck.highlight, 0.12 * root.drawProgress)
-            strokeColor: Deck.alpha(Deck.highlight, root.drawProgress)
+            fillColor: Deck.alpha(Deck.accent, 0.12 * root.drawProgress)
+            strokeColor: Deck.alpha(Deck.accent, root.drawProgress)
             strokeWidth: root.lineWidth * 0.6
             joinStyle: ShapePath.MiterJoin
             PathPolyline { path: Deck.hexagon(root.width / 2, root.height / 2, root.width * 0.26) }
         }
 
         ShapePath {
-            fillColor: Deck.alpha(Deck.accent, root.drawProgress)
+            fillColor: Deck.alpha(Deck.detail, root.drawProgress)
             strokeColor: "transparent"
             startX: root.width * 0.5
             startY: root.height * 0.04

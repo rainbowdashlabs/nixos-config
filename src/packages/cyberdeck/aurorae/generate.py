@@ -3,7 +3,7 @@
 `decoration.svg` holds the nine-slice frames `decoration` for the active window and
 `decoration-inactive`: a flat dark title bar with the top-left corner cut at an angle, a neon edge
 along the top, the cut and the title bar's lower rim, and thin side and bottom borders. The active
-frame is off-magenta, the inactive one dim grey. The sizes match `cyberdeckrc`: a 30 px title bar
+frame is cyan, the inactive one dim grey. The sizes match `cyberdeckrc`: a 30 px title bar
 (4 + 22 + 4) and 3 px borders. FrameSvg sizes the corners by the width of the side tiles, so the
 side tiles are as wide as the corners and transparent except for the border line at the outer edge;
 the window itself covers the rest, and the top-left corner keeps room for its cut.
@@ -23,11 +23,11 @@ import pathlib
 import sys
 
 from svgparts import (
+    ACCENT,
     ALERT,
     BACKGROUND,
-    ACCENT,
+    DETAIL,
     DIM,
-    HIGHLIGHT,
     PRIMARY,
     document,
     group,
@@ -178,13 +178,13 @@ GLYPHS = {
 }
 
 STATES = {
-    "active": (None, 0, HIGHLIGHT, 1.0),
-    "hover": (PRIMARY, 0.18, PRIMARY, 1.0),
-    "pressed": (ACCENT, 0.18, ACCENT, 1.0),
+    "active": (None, 0, PRIMARY, 1.0),
+    "hover": (ACCENT, 0.18, ACCENT, 1.0),
+    "pressed": (DETAIL, 0.18, DETAIL, 1.0),
     "deactivated": (None, 0, DIM, 0.4),
     "inactive": (None, 0, DIM, 0.9),
-    "hover-inactive": (PRIMARY, 0.14, PRIMARY, 0.9),
-    "pressed-inactive": (ACCENT, 0.14, ACCENT, 0.9),
+    "hover-inactive": (ACCENT, 0.14, ACCENT, 0.9),
+    "pressed-inactive": (DETAIL, 0.14, DETAIL, 0.9),
     "deactivated-inactive": (None, 0, DIM, 0.3),
 }
 

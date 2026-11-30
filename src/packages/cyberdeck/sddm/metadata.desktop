@@ -1,6 +1,6 @@
 [SddmGreeterTheme]
 Name=Cyberdeck
-Description=Animated cyberpunk login in off-magenta and cyan with yellow accents
+Description=Animated cyberpunk login in cyan with off-magenta accents
 Type=sddm-theme
 Version=1.0.0
 MainScript=Main.qml

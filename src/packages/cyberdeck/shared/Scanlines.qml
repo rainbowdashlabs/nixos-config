@@ -29,7 +29,7 @@ Item {
         y: -height
         gradient: Gradient {
             GradientStop { position: 0; color: "transparent" }
-            GradientStop { position: 0.5; color: Deck.alpha(Deck.highlight, 0.035) }
+            GradientStop { position: 0.5; color: Deck.alpha(Deck.primary, 0.035) }
             GradientStop { position: 1; color: "transparent" }
         }
 

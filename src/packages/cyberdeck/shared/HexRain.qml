@@ -25,7 +25,7 @@ Item {
             id: column
             x: (index + Math.random() * 0.6) * root.width / root.columns
             text: root.hexLine(24 + Math.floor(Math.random() * 16))
-            color: index % 5 === 0 ? Deck.primary : Deck.highlight
+            color: index % 5 === 0 ? Deck.accent : Deck.primary
             opacity: 0.05 + Math.random() * 0.1
             font.family: Deck.monoFont
             font.pixelSize: 14

@@ -3,7 +3,7 @@ import QtQuick.Effects
 import QtQuick.Shapes
 
 /**
-  A user picture cut to a hexagon with an off-magenta rim. Falls back to the sigil when there is no
+  A user picture cut to a hexagon with a cyan rim. Falls back to the sigil when there is no
   picture or it cannot be loaded.
 */
 Item {

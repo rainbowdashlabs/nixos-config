@@ -132,7 +132,7 @@ fun animateBar()
 /**
   Runs every frame: the sigil fades in, the wordmark comes up with a chromatic glitch and glitches
   again now and then, and while booting the 25-segment bar follows the boot progress, turning
-  cyan when full. At shutdown and reboot there is no progress, so the bar stays hidden and the
+  off-magenta when full. At shutdown and reboot there is no progress, so the bar stays hidden and the
   label shows "SHUTTING DOWN".
 */
 fun refresh()

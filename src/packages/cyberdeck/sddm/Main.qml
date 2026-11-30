@@ -186,7 +186,7 @@ Rectangle {
                 width: root.width
                 height: root.height / 14
                 y: index * height
-                color: index % 3 === 0 ? Deck.primary : index % 3 === 1 ? Deck.background : Deck.highlight
+                color: index % 3 === 0 ? Deck.accent : index % 3 === 1 ? Deck.background : Deck.primary
                 opacity: index % 3 === 1 ? 0.9 : 0.35
                 x: tear.visible ? (index % 2 ? 1 : -1) * root.width * (0.2 + (index * 37 % 11) / 14) : 0
                 Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.InQuad } }

@@ -25,7 +25,7 @@ Row {
 
         GlitchText {
             text: "CYBERDECK"
-            color: Deck.primary
+            color: Deck.accent
             font.family: Deck.headingFont
             font.pixelSize: 26
             font.weight: Font.Black

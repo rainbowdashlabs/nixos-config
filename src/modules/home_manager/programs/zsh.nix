@@ -36,6 +36,11 @@
         "docker-compose"
       ];
       theme = "robbyrussell";
+      extraConfig = ''
+        if [[ "$TERMINAL_EMULATOR" == JetBrains-JediTerm ]]; then
+          zstyle ':omz:plugins:pipenv' auto-shell no
+        fi
+      '';
     };
     initContent = ''
     export GPG_TTY=$(tty)

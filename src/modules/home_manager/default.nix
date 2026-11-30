@@ -9,6 +9,7 @@
   home-manager = {
     useUserPackages = true;
     useGlobalPkgs = true;
+    sharedModules = [ inputs.plasma-manager.homeModules.plasma-manager ];
 
     users.nora = {
       imports = [

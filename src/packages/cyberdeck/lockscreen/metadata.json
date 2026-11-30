@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "Plasma/Shell",
+    "KPlugin": {
+        "Description": "Cyberdeck lock screen for kscreenlocker",
+        "Id": "dev.chojo.cyberdeck",
+        "Name": "Cyberdeck lock screen",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

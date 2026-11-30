@@ -18,6 +18,11 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     affinity-nix.url = "github:mrshmllow/affinity-nix";
+    plasma-manager = {
+      url = "github:nix-community/plasma-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
   outputs =
@@ -38,6 +43,14 @@
       ] host;
 
       packages.x86_64-linux.threema-desktop = import ./src/packages/threema-desktop {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
+
+      packages.x86_64-linux.cyberdeck = import ./src/packages/cyberdeck {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
+
+      packages.x86_64-linux.candy-icons-cyberdeck = import ./src/packages/candy-icons-cyberdeck {
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
       };
     };

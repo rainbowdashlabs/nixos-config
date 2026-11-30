@@ -18,8 +18,14 @@
       fsType = "ext4";
     };
 
-  fileSystems."/boot" =
+  fileSystems."/efi" =
     { device = "/dev/disk/by-uuid/DE5A-CF0E";
+      fsType = "vfat";
+      options = [ "fmask=0077" "dmask=0077" ];
+    };
+
+  fileSystems."/boot" =
+    { device = "/dev/disk/by-uuid/BB7F-358D";
       fsType = "vfat";
       options = [ "fmask=0077" "dmask=0077" ];
     };

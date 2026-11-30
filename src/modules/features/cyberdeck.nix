@@ -1,7 +1,9 @@
 /**
   The Cyberdeck look on every host: the Plymouth boot splash with a quiet boot, the SDDM greeter
-  theme, the look-and-feel package with the login splash, and the lock screen. The boot
-  runs on the systemd initrd, so `quiet` alone keeps it silent.
+  theme, the look-and-feel package with the login splash, the lock screen, the colour schemes and
+  the Orbitron and Rajdhani fonts. The boot runs on the systemd initrd, so `quiet` alone keeps it
+  silent. Fontconfig scans every directory of a font package, and the theme package carries its
+  fonts again inside each QML theme, so only its `share/fonts` is handed to fontconfig.
 
   kscreenlocker takes its lock screen from the Plasma shell package named in
   `PLASMA_DEFAULT_SHELL`. plasmashell reads the same variable, so it is set only for the services
@@ -19,6 +21,10 @@
 { lib, pkgs, ... }:
 let
   cyberdeck = import ../../packages/cyberdeck { inherit pkgs; };
+  cyberdeckFonts = pkgs.runCommand "cyberdeck-fonts" { } ''
+    mkdir -p $out/share
+    ln -s ${cyberdeck}/share/fonts $out/share/fonts
+  '';
   lockScreenHost = {
     overrideStrategy = "asDropin";
     text = ''
@@ -32,6 +38,8 @@ in
     cyberdeck
     pkgs.oreo-cursors-plus
   ];
+
+  fonts.packages = [ cyberdeckFonts ];
 
   services.displayManager.sddm = {
     theme = "cyberdeck";

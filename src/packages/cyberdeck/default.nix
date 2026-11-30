@@ -9,6 +9,8 @@
   `share/plasma/look-and-feel/dev.chojo.cyberdeck` holds the login splash, again with its own copy.
   `share/plasma/shells/dev.chojo.cyberdeck` is a shell package that only carries the lock screen;
   kscreenlocker takes its lock screen from the shell named in `PLASMA_DEFAULT_SHELL`.
+  `share/color-schemes/Cyberdeck.colors` and `share/konsole/Cyberdeck.colorscheme` are the colour
+  schemes for Qt/KDE apps and Konsole.
   `share/plymouth/themes/cyberdeck` is the boot splash, a Plymouth script theme with its artwork
   rendered from SVG at build time.
   The licence covers the bundled fonts.
@@ -91,6 +93,9 @@ pkgs.stdenvNoCC.mkDerivation {
     install -d $lock
     cp -r lockscreen/* $lock/
     cp -rL $out/share/cyberdeck/shared $lock/contents/components
+
+    install -Dm644 colors/Cyberdeck.colors $out/share/color-schemes/Cyberdeck.colors
+    install -Dm644 colors/Cyberdeck.colorscheme $out/share/konsole/Cyberdeck.colorscheme
 
     export XDG_CACHE_HOME=$TMPDIR
     theme=$out/share/plymouth/themes/cyberdeck

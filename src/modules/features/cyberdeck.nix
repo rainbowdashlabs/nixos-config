@@ -28,9 +28,15 @@ let
   };
 in
 {
-  environment.systemPackages = [ cyberdeck ];
+  environment.systemPackages = [
+    cyberdeck
+    pkgs.oreo-cursors-plus
+  ];
 
-  services.displayManager.sddm.theme = "cyberdeck";
+  services.displayManager.sddm = {
+    theme = "cyberdeck";
+    settings.Theme.CursorTheme = "oreo_spark_pink_cursors";
+  };
 
   boot.plymouth = {
     enable = true;

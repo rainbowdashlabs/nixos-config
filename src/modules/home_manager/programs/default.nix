@@ -7,5 +7,6 @@
     ./misc.nix
     ./zsh.nix
     ./direnv.nix
+    ./plasma.nix
   ];
 }

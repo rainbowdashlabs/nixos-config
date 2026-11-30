@@ -1,6 +1,18 @@
+/**
+  The NVIDIA driver, loaded in the initrd so Plymouth draws on it from the start instead of on the
+  firmware framebuffer, which the driver would take over halfway through the boot. The driver makes
+  the initrd about 200 MB, too large for the 1 GB ESP, so the host keeps kernels and initrds on a
+  separate XBOOTLDR partition.
+*/
 { config, lib, pkgs, ... }:
 {
   boot.blacklistedKernelModules = [ "nouveau" ];
+  boot.initrd.kernelModules = [
+    "nvidia"
+    "nvidia_modeset"
+    "nvidia_uvm"
+    "nvidia_drm"
+  ];
 
   services.xserver.videoDrivers = [ "nvidia" ];
 

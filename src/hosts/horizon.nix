@@ -9,5 +9,7 @@
 
   networking.hostName = "horizon";
 
+  hardware.amdgpu.initrd.enable = true;
+
   system.stateVersion = "23.11";
 }

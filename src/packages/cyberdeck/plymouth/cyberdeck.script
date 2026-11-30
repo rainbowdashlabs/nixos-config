@@ -70,6 +70,7 @@ glitchFrames = 0;
 nextGlitch = 180;
 targetProgress = 0;
 shownProgress = 0;
+online = 0;
 
 fun clamp(value, low, high)
   {
@@ -159,7 +160,18 @@ fun refresh()
 
 fun bootProgress(duration, progress)
   {
-    global.targetProgress = clamp(progress, 0, 1);
+    if (!online) global.targetProgress = clamp(progress, 0, 1);
+  }
+
+/**
+  Fills the bar and shows "ONLINE" when the boot hold sends the status `online`, so the finished
+  state is on screen before the login screen takes over. Later boot progress no longer moves the bar.
+*/
+fun updateStatus(status)
+  {
+    if (!booting || status != "online") return;
+    global.online = 1;
+    global.targetProgress = 1;
   }
 
 fun quit()
@@ -172,6 +184,7 @@ fun quit()
 
 Plymouth.SetRefreshFunction(refresh);
 Plymouth.SetBootProgressFunction(bootProgress);
+Plymouth.SetUpdateStatusFunction(updateStatus);
 Plymouth.SetQuitFunction(quit);
 
 fun showText(sprite, text, y, red, green, blue)

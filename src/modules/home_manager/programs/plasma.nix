@@ -6,6 +6,9 @@
   previous font, Hack 10, which plasma-manager requires to be named. The profile is a read-only link
   into the store: changes to it belong here, and Konsole can only save edits into a cloned profile.
 
+  `LookAndFeelPackage` names the Cyberdeck look-and-feel package without applying it, which is
+  how the logout dialog is found; applying it would reset hand-made choices on every login.
+
   `overrideConfig` stays off, so panels, shortcuts and everything else set in System Settings are
   left alone. plasma-manager's web search module would rewrite `kuriikwsfilterrc` with its defaults
   on every activation and undo choices made in System Settings, so that file is not managed. The
@@ -32,7 +35,10 @@ in
       cursor.theme = "oreo_spark_pink_cursors";
       splashScreen.theme = "dev.chojo.cyberdeck";
     };
-    configFile.kuriikwsfilterrc = lib.mkForce { };
+    configFile = {
+      kuriikwsfilterrc = lib.mkForce { };
+      kdeglobals.KDE.LookAndFeelPackage = "dev.chojo.cyberdeck";
+    };
   };
 
   programs.konsole = {

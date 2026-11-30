@@ -1,0 +1,78 @@
+/**
+  The Cyberdeck theme: a cyberpunk look in yellow, cyan, magenta and dark red for boot, login,
+  splash, lock screen and desktop. Bundles Orbitron and Rajdhani (OFL) from google/fonts and the
+  original sigil and wordmark.
+
+  `share/cyberdeck/shared` holds the QML components the greeter and the lock screen are built from,
+  `share/cyberdeck/assets` the SVG artwork.
+  The licence covers the bundled fonts.
+*/
+{ pkgs }:
+let
+  fontsCommit = "5026800714d07231937d92eb4cceabf06e05d74e";
+  googleFont =
+    path: name: hash:
+    pkgs.fetchurl {
+      url = "https://raw.githubusercontent.com/google/fonts/${fontsCommit}/ofl/${path}";
+      inherit name hash;
+    };
+  fonts = {
+    "Orbitron.ttf" =
+      googleFont "orbitron/Orbitron%5Bwght%5D.ttf" "Orbitron.ttf"
+        "sha256-9C2y3RbmQiWONXgpFuzrHc2+oG+5WNd61x3FljWH6P0=";
+    "Rajdhani-Regular.ttf" =
+      googleFont "rajdhani/Rajdhani-Regular.ttf" "Rajdhani-Regular.ttf"
+        "sha256-bh/CKKgxglGm5WlQLsV7rB5GVsWC+S9ZzOzEaI4Dm5g=";
+    "Rajdhani-Medium.ttf" =
+      googleFont "rajdhani/Rajdhani-Medium.ttf" "Rajdhani-Medium.ttf"
+        "sha256-Ev99z+TCBuOHWsU7F2LqtX3movp/WobCa5e4jWWR6sI=";
+    "Rajdhani-SemiBold.ttf" =
+      googleFont "rajdhani/Rajdhani-SemiBold.ttf" "Rajdhani-SemiBold.ttf"
+        "sha256-lLvSWhjKZlmZ/rBaU33p/SuGDc+3i76coAJwglvyNdo=";
+    "Rajdhani-Bold.ttf" =
+      googleFont "rajdhani/Rajdhani-Bold.ttf" "Rajdhani-Bold.ttf"
+        "sha256-aRRw3TKGoU6Wd5QNC/dXlheYQbpSFcvaGiyJEKMiav0=";
+  };
+  licences = {
+    "OFL-Orbitron.txt" =
+      googleFont "orbitron/OFL.txt" "OFL-Orbitron.txt"
+        "sha256-q2CbDhENYiQ1/zN83yMyiFVuARu/m9BVC+mIRsBjCBk=";
+    "OFL-Rajdhani.txt" =
+      googleFont "rajdhani/OFL.txt" "OFL-Rajdhani.txt"
+        "sha256-9i7zV9Ohw9J+3TWm4bo1DoqNE0mXl5ZO6t778LOxXR8=";
+  };
+  installAll =
+    files: dir:
+    pkgs.lib.concatStringsSep "\n" (
+      pkgs.lib.mapAttrsToList (name: src: "install -Dm644 ${src} ${dir}/${name}") files
+    );
+in
+pkgs.stdenvNoCC.mkDerivation {
+  pname = "cyberdeck";
+  version = "1.0.0";
+
+  src = ./.;
+
+  dontBuild = true;
+
+  installPhase = ''
+    runHook preInstall
+
+    ${installAll fonts "$out/share/fonts/truetype/cyberdeck"}
+    ${installAll licences "$out/share/licenses/cyberdeck"}
+
+    mkdir -p $out/share/cyberdeck
+    cp -r shared assets $out/share/cyberdeck/
+    ln -s $out/share/fonts/truetype/cyberdeck $out/share/cyberdeck/shared/fonts
+
+    runHook postInstall
+  '';
+
+  passthru = { inherit fonts; };
+
+  meta = {
+    description = "Cyberpunk theme for boot, login, lock screen and Plasma";
+    license = pkgs.lib.licenses.ofl;
+    platforms = pkgs.lib.platforms.linux;
+  };
+}

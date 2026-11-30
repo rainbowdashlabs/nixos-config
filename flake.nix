@@ -40,5 +40,9 @@
       packages.x86_64-linux.threema-desktop = import ./src/packages/threema-desktop {
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
       };
+
+      packages.x86_64-linux.cyberdeck = import ./src/packages/cyberdeck {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
     };
 }

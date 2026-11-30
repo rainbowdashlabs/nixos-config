@@ -26,6 +26,7 @@ in
     [
       # Include the results of the hosts.hardware scan.
       ./hardware/shepard.nix
+      ./shepard-screens.nix
       ./../modules
       ./../modules/graphics/nvidia.nix
     ];
@@ -34,6 +35,9 @@ in
   networking.interfaces.enp8s0.wakeOnLan.enable = true;
 
   services.displayManager.sddm.wayland.enable = false;
+
+  boot.loader.efi.efiSysMountPoint = "/efi";
+  boot.loader.systemd-boot.xbootldrMountPoint = "/boot";
 
 #  boot.kernelPackages = pkgs.linuxPackagesFor (pkgs.linux_6_6.override {
 #    argsOverride = rec {

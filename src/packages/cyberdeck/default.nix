@@ -1,5 +1,5 @@
 /**
-  The Cyberdeck theme: a cyberpunk look in yellow, cyan, magenta and dark red for boot, login,
+  The Cyberdeck theme: a cyberpunk look in off-magenta and cyan with yellow accents for boot, login,
   splash, lock screen and desktop. Bundles Orbitron and Rajdhani (OFL) from google/fonts and the
   original sigil and wordmark.
 
@@ -127,15 +127,15 @@ pkgs.stdenvNoCC.mkDerivation {
     }
     rsvg-convert -w 160 -h 160 assets/sigil.svg -o $theme/sigil.png
     rsvg-convert plymouth/rule.svg -o $theme/rule.png
-    fill wordmark "#fcee0a" "" $theme/wordmark.png
+    fill wordmark "#ec4f8e" "" $theme/wordmark.png
     fill wordmark "#00f0ff" "" $theme/wordmark-cyan.png
     fill wordmark "#ff2a6d" "" $theme/wordmark-magenta.png
     fill label "#00f0ff" "BOOT SEQUENCE // INITIALIZING" $theme/label-boot.png
-    fill label "#ff2a6d" "SYSTEMS ONLINE" $theme/label-online.png
-    fill label "#ff2a6d" "SHUTTING DOWN // LINK SEVERED" $theme/label-shutdown.png
-    fill segment "#fcee0a" "" $theme/segment-on.png
-    fill segment "#23230f" "" $theme/segment-off.png
-    fill segment "#ff2a6d" "" $theme/segment-full.png
+    fill label "#fcee0a" "SYSTEMS ONLINE" $theme/label-online.png
+    fill label "#ec4f8e" "SHUTTING DOWN // LINK SEVERED" $theme/label-shutdown.png
+    fill segment "#ec4f8e" "" $theme/segment-on.png
+    fill segment "#28141f" "" $theme/segment-off.png
+    fill segment "#00f0ff" "" $theme/segment-full.png
 
     runHook postInstall
   '';

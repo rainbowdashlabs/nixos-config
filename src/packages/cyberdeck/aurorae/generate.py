@@ -3,7 +3,7 @@
 `decoration.svg` holds the nine-slice frames `decoration` for the active window and
 `decoration-inactive`: a flat dark title bar with the top-left corner cut at an angle, a neon edge
 along the top, the cut and the title bar's lower rim, and thin side and bottom borders. The active
-frame is yellow, the inactive one dim grey. The sizes match `cyberdeckrc`: a 30 px title bar
+frame is off-magenta, the inactive one dim grey. The sizes match `cyberdeckrc`: a 30 px title bar
 (4 + 22 + 4) and 3 px borders. FrameSvg sizes the corners by the width of the side tiles, so the
 side tiles are as wide as the corners and transparent except for the border line at the outer edge;
 the window itself covers the rest, and the top-left corner keeps room for its cut.
@@ -13,9 +13,9 @@ title bar, so `decoration-maximized` and `decoration-maximized-inactive` provide
 centre.
 
 Each button file holds one centre element per state (`active`, `hover`, `pressed`, `inactive`,
-`deactivated`, and the `-inactive` variants of hover and pressed): a cyan glyph that turns yellow
-on hover and magenta when pressed, which is also how a switched-on toggle (on all desktops, keep
-above or below, shade) shows; the close button fills alert red on hover.
+`deactivated`, and the `-inactive` variants of hover and pressed): a cyan glyph that turns
+off-magenta on hover and yellow when pressed, which is also how a switched-on toggle (on all
+desktops, keep above or below, shade) shows; the close button fills off-red on hover.
 """
 
 import math
@@ -25,10 +25,10 @@ import sys
 from svgparts import (
     ALERT,
     BACKGROUND,
-    CYAN,
+    ACCENT,
     DIM,
-    MAGENTA,
-    YELLOW,
+    HIGHLIGHT,
+    PRIMARY,
     document,
     group,
     polygon,
@@ -45,7 +45,7 @@ BUTTON = 22
 GAP = 8
 
 FRAMES = {
-    "": (YELLOW, 0.85, 0.97),
+    "": (PRIMARY, 0.85, 0.97),
     "inactive-": (DIM, 0.5, 0.94),
 }
 
@@ -178,13 +178,13 @@ GLYPHS = {
 }
 
 STATES = {
-    "active": (None, 0, CYAN, 1.0),
-    "hover": (YELLOW, 0.16, YELLOW, 1.0),
-    "pressed": (MAGENTA, 0.22, MAGENTA, 1.0),
+    "active": (None, 0, HIGHLIGHT, 1.0),
+    "hover": (PRIMARY, 0.18, PRIMARY, 1.0),
+    "pressed": (ACCENT, 0.18, ACCENT, 1.0),
     "deactivated": (None, 0, DIM, 0.4),
     "inactive": (None, 0, DIM, 0.9),
-    "hover-inactive": (YELLOW, 0.12, YELLOW, 0.9),
-    "pressed-inactive": (MAGENTA, 0.18, MAGENTA, 0.9),
+    "hover-inactive": (PRIMARY, 0.14, PRIMARY, 0.9),
+    "pressed-inactive": (ACCENT, 0.14, ACCENT, 0.9),
     "deactivated-inactive": (None, 0, DIM, 0.3),
 }
 

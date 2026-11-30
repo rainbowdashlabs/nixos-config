@@ -17,13 +17,13 @@ Color=18,18,28
 Color=130,148,163
 
 [Color1]
-Color=255,42,109
+Color=255,95,88
 
 [Color1Faint]
-Color=150,30,70
+Color=150,55,50
 
 [Color1Intense]
-Color=255,110,155
+Color=255,150,140
 
 [Color2]
 Color=0,230,170
@@ -53,13 +53,13 @@ Color=25,80,150
 Color=120,185,255
 
 [Color5]
-Color=200,90,255
+Color=236,79,142
 
 [Color5Faint]
-Color=110,50,140
+Color=140,45,85
 
 [Color5Intense]
-Color=225,160,255
+Color=250,150,190
 
 [Color6]
 Color=0,240,255
@@ -86,7 +86,7 @@ Color=170,245,255
 Color=110,160,170
 
 [ForegroundIntense]
-Color=252,238,10
+Color=230,250,255
 
 [General]
 Blur=true

@@ -9,7 +9,7 @@ Item {
     id: frame
 
     property color fillColor: Deck.alpha(Deck.surface, 0.85)
-    property color strokeColor: Deck.yellow
+    property color strokeColor: Deck.primary
     property real strokeWidth: 1.5
     property real cut: 14
     property bool cutTopLeft: true

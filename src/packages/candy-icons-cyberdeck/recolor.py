@@ -1,9 +1,8 @@
 """Recolours an icon theme to the Cyberdeck palette.
 
-Gradients become yellow to magenta or cyan to magenta: the first coloured stop picks the start
-(cyan for teals and blues, yellow for everything else), the last stop is magenta, and the stops in
-between are interpolated along their order. Colours outside gradients are mapped by hue band:
-greens, yellows and oranges become yellow, teals and blues cyan, reds, purples and pinks magenta.
+Gradients become cyan to off-magenta: the first coloured stop is cyan, the last off-magenta, and
+the stops in between are interpolated along their order. Colours outside gradients are mapped by
+hue band: greens, teals and blues become cyan, everything warmer becomes off-magenta.
 Every colour keeps its own brightness, so shading survives. Greys, white and black stay as they
 are. Both hex (`#rgb`, `#rrggbb`) and `rgb(r, g, b)` colours are handled; `#` followed by hex
 digits inside a reference such as `href="#abc"` or `url(#abc)` is left alone.
@@ -14,9 +13,8 @@ import pathlib
 import re
 import sys
 
-YELLOW = (0xFC, 0xEE, 0x0A)
 CYAN = (0x00, 0xF0, 0xFF)
-MAGENTA = (0xFF, 0x2A, 0x6D)
+MAGENTA = (0xEC, 0x4F, 0x8E)
 COLOUR = re.compile(
     r"(?<![&\w])(?<!href=\")(?<!url\()#(?P<hex>[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b"
     r"|rgb\(\s*(?P<r>\d+)\s*,\s*(?P<g>\d+)\s*,\s*(?P<b>\d+)\s*\)"
@@ -43,9 +41,7 @@ def is_grey(rgb):
 def band(rgb):
     """Returns the palette colour whose hue band contains the colour's hue."""
     hue = colorsys.rgb_to_hsv(*rgb)[0] * 360
-    if 20 <= hue < 110:
-        return YELLOW
-    if 110 <= hue < 255:
+    if 75 <= hue < 255:
         return CYAN
     return MAGENTA
 
@@ -80,11 +76,11 @@ def recolour_flat(text):
 
 
 def recolour_gradient(block):
-    """Turns the coloured stops of one gradient into a ramp from its start colour to magenta."""
+    """Turns the coloured stops of one gradient into a ramp from cyan to off-magenta."""
     matches = [m for m in COLOUR.finditer(block) if not is_grey(parse(m))]
     if not matches:
         return block
-    start = CYAN if band(parse(matches[0])) == CYAN else YELLOW
+    start = CYAN
     last = len(matches) - 1
     out, position = [], 0
     for index, match in enumerate(matches):

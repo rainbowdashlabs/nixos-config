@@ -1,7 +1,7 @@
 {
     "KPackageStructure": "Plasma/LookAndFeel",
     "KPlugin": {
-        "Description": "Animated cyberpunk theme in yellow, cyan, magenta and dark red",
+        "Description": "Animated cyberpunk theme in off-magenta and cyan with yellow accents",
         "Id": "dev.chojo.cyberdeck",
         "Name": "Cyberdeck",
         "Version": "1.0.0"

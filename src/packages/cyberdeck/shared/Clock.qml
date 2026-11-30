@@ -14,7 +14,7 @@ Column {
     Text {
         id: time
         anchors.right: parent.right
-        color: Deck.cyan
+        color: Deck.highlight
         font.family: Deck.headingFont
         font.pixelSize: root.timeSize
         font.weight: Font.Bold

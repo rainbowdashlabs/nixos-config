@@ -1,7 +1,8 @@
 import QtQuick
 
 /**
-  Text with a chromatic glitch: cyan and magenta copies split off and jitter for a moment.
+  Text with a chromatic glitch: a neon magenta and a cyan copy split off and jitter for a moment;
+  on cyan text the second copy is yellow, so both halves of the split stay visible.
   `typeOut()` types the text in character by character with a block cursor, `glitch()` triggers a
   burst, and `autoGlitch` fires short bursts at random intervals.
 */
@@ -45,7 +46,7 @@ Item {
         text: root.shown
         font: label.font
         horizontalAlignment: label.horizontalAlignment
-        color: Deck.magenta
+        color: Deck.glitch
         opacity: root.split !== 0 ? 0.8 : 0
     }
 
@@ -55,7 +56,7 @@ Item {
         text: root.shown
         font: label.font
         horizontalAlignment: label.horizontalAlignment
-        color: Deck.cyan
+        color: Qt.colorEqual(root.color, Deck.highlight) ? Deck.accent : Deck.highlight
         opacity: root.split !== 0 ? 0.8 : 0
     }
 

@@ -29,8 +29,8 @@ FocusScope {
     readonly property string phase: internal.phase
     readonly property alias password: input.text
     readonly property color accent: phase === "denied" ? Deck.alert
-                                  : phase === "granted" ? Deck.magenta
-                                  : Deck.yellow
+                                  : phase === "granted" ? Deck.highlight
+                                  : Deck.primary
 
     signal submitted(string password)
     signal previousUser
@@ -107,7 +107,7 @@ FocusScope {
             cut: 22
             strokeWidth: 2
             strokeColor: root.accent
-            fillColor: root.phase === "denied" ? Deck.alpha(Deck.darkRed, 0.55) : Deck.alpha(Deck.surface, 0.88)
+            fillColor: root.phase === "denied" ? Deck.alpha(Deck.alert, 0.16) : Deck.alpha(Deck.surface, 0.88)
         }
 
         Rectangle {
@@ -134,7 +134,7 @@ FocusScope {
                 Text {
                     id: header
                     text: root.caption
-                    color: Deck.yellow
+                    color: Deck.accent
                     font.family: Deck.headingFont
                     font.pixelSize: 11
                     font.letterSpacing: 3
@@ -190,7 +190,7 @@ FocusScope {
                             id: previousArrow
                             visible: root.canSwitchUser
                             text: "◂"
-                            color: previousArea.containsMouse ? Deck.cyan : Deck.dim
+                            color: previousArea.containsMouse ? Deck.highlight : Deck.dim
                             font.pixelSize: 22
                             anchors.verticalCenter: parent.verticalCenter
                             MouseArea {
@@ -206,7 +206,7 @@ FocusScope {
                             width: Math.min(implicitWidth, parent.width
                                             - (root.canSwitchUser ? previousArrow.width + nextArrow.width + 2 * parent.spacing : 0))
                             text: root.userName
-                            color: Deck.cyan
+                            color: Deck.highlight
                             font.family: Deck.bodyFont
                             font.pixelSize: 26
                             font.weight: Font.DemiBold
@@ -217,7 +217,7 @@ FocusScope {
                             id: nextArrow
                             visible: root.canSwitchUser
                             text: "▸"
-                            color: nextArea.containsMouse ? Deck.cyan : Deck.dim
+                            color: nextArea.containsMouse ? Deck.highlight : Deck.dim
                             font.pixelSize: 22
                             anchors.verticalCenter: parent.verticalCenter
                             MouseArea {
@@ -244,7 +244,7 @@ FocusScope {
                     cutTopRight: true
                     cutBottomRight: false
                     cutBottomLeft: true
-                    strokeColor: input.activeFocus ? Deck.cyan : Deck.alpha(Deck.cyan, 0.4)
+                    strokeColor: input.activeFocus ? Deck.highlight : Deck.alpha(Deck.highlight, 0.4)
                     fillColor: Deck.alpha(Deck.background, 0.9)
                 }
 
@@ -253,7 +253,7 @@ FocusScope {
                     anchors.bottom: parent.bottom
                     height: 2
                     width: 0
-                    color: Deck.yellow
+                    color: Deck.accent
                 }
 
                 TextInput {
@@ -264,8 +264,8 @@ FocusScope {
                     verticalAlignment: TextInput.AlignVCenter
                     echoMode: TextInput.Password
                     passwordCharacter: "◆"
-                    color: Deck.cyan
-                    selectionColor: Deck.yellow
+                    color: Deck.highlight
+                    selectionColor: Deck.highlight
                     selectedTextColor: Deck.background
                     font.family: Deck.bodyFont
                     font.pixelSize: 20
@@ -275,7 +275,7 @@ FocusScope {
                     clip: true
                     cursorDelegate: Rectangle {
                         width: 10
-                        color: Deck.yellow
+                        color: Deck.accent
                         visible: input.activeFocus
                         SequentialAnimation on opacity {
                             running: root.animated && input.activeFocus
@@ -336,7 +336,7 @@ FocusScope {
                     Text {
                         visible: root.capsLock
                         text: "CAPS LOCK ENGAGED"
-                        color: Deck.yellow
+                        color: Deck.accent
                         font.family: Deck.headingFont
                         font.pixelSize: 10
                         font.letterSpacing: 2
@@ -360,7 +360,7 @@ FocusScope {
                 height: 8
                 onPaint: {
                     const ctx = getContext("2d");
-                    ctx.fillStyle = Deck.yellow;
+                    ctx.fillStyle = Deck.accent;
                     for (let x = -8; x < width; x += 16) {
                         ctx.beginPath();
                         ctx.moveTo(x, height);
@@ -378,7 +378,7 @@ FocusScope {
             anchors.fill: parent
             cut: frame.cut
             strokeColor: "transparent"
-            fillColor: Deck.magenta
+            fillColor: Deck.highlight
             opacity: 0
         }
     }

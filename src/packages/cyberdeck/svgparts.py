@@ -1,15 +1,18 @@
 """SVG building blocks and the Cyberdeck palette, shared by the style and decoration generators.
 
+Colours are named by role: PRIMARY (off-magenta) for frames and edges, HIGHLIGHT (cyan) for focus
+and active states, ACCENT (yellow) for small marks, ALERT (off-red) for errors and attention.
+
 Shapes are emitted as filled polygons only: a stroke would reach outside its element and enlarge
 the bounds that KSvg uses to size frame slices.
 """
 
 SURFACE = "#10101a"
 BACKGROUND = "#0a0a12"
-YELLOW = "#fcee0a"
-CYAN = "#00f0ff"
-MAGENTA = "#ff2a6d"
-ALERT = "#ff3b4e"
+PRIMARY = "#ec4f8e"
+HIGHLIGHT = "#00f0ff"
+ACCENT = "#fcee0a"
+ALERT = "#ff5f58"
 DIM = "#879aa8"
 
 

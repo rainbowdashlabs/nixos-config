@@ -3,14 +3,14 @@ import QtQuick.Effects
 import QtQuick.Shapes
 
 /**
-  A user picture cut to a hexagon with a yellow rim. Falls back to the sigil when there is no
+  A user picture cut to a hexagon with an off-magenta rim. Falls back to the sigil when there is no
   picture or it cannot be loaded.
 */
 Item {
     id: root
 
     property url source
-    property color rimColor: Deck.yellow
+    property color rimColor: Deck.primary
 
     implicitWidth: 112
     implicitHeight: 112

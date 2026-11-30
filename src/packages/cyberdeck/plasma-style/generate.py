@@ -19,7 +19,18 @@ import math
 import pathlib
 import sys
 
-from svgparts import CYAN, DIM, MAGENTA, SURFACE, YELLOW, document, group, polygon, rectangle
+from svgparts import (
+    ACCENT,
+    ALERT,
+    DIM,
+    HIGHLIGHT,
+    PRIMARY,
+    SURFACE,
+    document,
+    group,
+    polygon,
+    rectangle,
+)
 
 CELL = 12
 CUT = 6
@@ -246,7 +257,7 @@ def expander_elements(y0):
         "right": [(0, 0), (size - 1, size / 2), (0, size)],
     }
     return [
-        group(f"group-expander-{side}", index * (size + GAP), y0, polygon(points, YELLOW, 1))
+        group(f"group-expander-{side}", index * (size + GAP), y0, polygon(points, ACCENT, 1))
         for index, (side, points) in enumerate(arrows.items())
     ]
 
@@ -282,11 +293,11 @@ def surfaces(opaque):
 
     return {
         "widgets/panel-background.svg": Frame(
-            SURFACE, alpha(0.86), YELLOW, 0.75, margin=4, glow=YELLOW
+            SURFACE, alpha(0.86), PRIMARY, 0.75, margin=4, glow=PRIMARY
         ),
-        "dialogs/background.svg": Frame(SURFACE, alpha(0.92), YELLOW, 0.8, glow=YELLOW),
-        "widgets/background.svg": Frame(SURFACE, alpha(0.88), CYAN, 0.55, glow=CYAN),
-        "widgets/tooltip.svg": Frame(SURFACE, alpha(0.95), CYAN, 0.8, glow=CYAN),
+        "dialogs/background.svg": Frame(SURFACE, alpha(0.92), PRIMARY, 0.8, glow=PRIMARY),
+        "widgets/background.svg": Frame(SURFACE, alpha(0.88), HIGHLIGHT, 0.55, glow=HIGHLIGHT),
+        "widgets/tooltip.svg": Frame(SURFACE, alpha(0.95), HIGHLIGHT, 0.8, glow=HIGHLIGHT),
     }
 
 
@@ -294,11 +305,11 @@ def task_frames():
     """Returns the task manager states for every panel location, the bar facing the screen edge."""
     states = {
         "normal": Frame(SURFACE, 0.0, cut=False, margin=4),
-        "hover": Frame(YELLOW, 0.1, cut=False, bar=YELLOW, margin=4),
-        "focus": Frame(CYAN, 0.12, cut=False, bar=CYAN, margin=4),
-        "attention": Frame(MAGENTA, 0.18, cut=False, bar=MAGENTA, margin=4),
+        "hover": Frame(PRIMARY, 0.12, cut=False, bar=PRIMARY, margin=4),
+        "focus": Frame(HIGHLIGHT, 0.12, cut=False, bar=HIGHLIGHT, margin=4),
+        "attention": Frame(ALERT, 0.18, cut=False, bar=ALERT, margin=4),
         "minimized": Frame(SURFACE, 0.0, cut=False, bar=DIM, margin=4),
-        "progress": Frame(YELLOW, 0.28, cut=False, margin=4),
+        "progress": Frame(PRIMARY, 0.28, cut=False, margin=4),
     }
     locations = {"": "bottom", "north-": "top", "west-": "left", "east-": "right"}
     return [
@@ -311,8 +322,8 @@ def task_frames():
 def heading_frames():
     """Returns the plasmoid popup header and footer: faint fill, cyan rule towards the content."""
     return [
-        ("header-", Frame(CYAN, 0.06, cut=False, bar=CYAN, bar_side="bottom", margin=6)),
-        ("footer-", Frame(CYAN, 0.06, cut=False, bar=CYAN, bar_side="top", margin=6)),
+        ("header-", Frame(HIGHLIGHT, 0.06, cut=False, bar=HIGHLIGHT, bar_side="bottom", margin=6)),
+        ("footer-", Frame(HIGHLIGHT, 0.06, cut=False, bar=HIGHLIGHT, bar_side="top", margin=6)),
     ]
 
 

@@ -8,7 +8,7 @@ FocusScope {
     id: root
 
     property string text
-    property color accent: Deck.cyan
+    property color accent: Deck.highlight
     property bool primary: false
 
     signal clicked

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="150" viewBox="0 0 960 150">
   <text x="483" y="104" text-anchor="middle" font-family="Orbitron" font-weight="900" font-size="86" letter-spacing="10" fill="#ff2a6d" fill-opacity="0.75">CYBERDECK</text>
   <text x="477" y="100" text-anchor="middle" font-family="Orbitron" font-weight="900" font-size="86" letter-spacing="10" fill="#00f0ff" fill-opacity="0.75">CYBERDECK</text>
-  <text x="480" y="102" text-anchor="middle" font-family="Orbitron" font-weight="900" font-size="86" letter-spacing="10" fill="#fcee0a">CYBERDECK</text>
-  <rect x="40" y="128" width="200" height="6" fill="#fcee0a"/>
-  <rect x="252" y="128" width="24" height="6" fill="#ff2a6d"/>
+  <text x="480" y="102" text-anchor="middle" font-family="Orbitron" font-weight="900" font-size="86" letter-spacing="10" fill="#ec4f8e">CYBERDECK</text>
+  <rect x="40" y="128" width="200" height="6" fill="#ec4f8e"/>
+  <rect x="252" y="128" width="24" height="6" fill="#fcee0a"/>
   <rect x="720" y="128" width="200" height="6" fill="#00f0ff"/>
 </svg>

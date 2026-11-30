@@ -12,6 +12,7 @@
       ./openlogi.nix
       ./flakes.nix
       ./vpn.nix
+      ./cyberdeck.nix
     ];
 
 }

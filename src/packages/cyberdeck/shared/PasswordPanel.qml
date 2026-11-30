@@ -294,7 +294,7 @@ FocusScope {
 
                 Text {
                     anchors.left: parent.left
-                    anchors.leftMargin: 16
+                    anchors.leftMargin: 30
                     anchors.verticalCenter: parent.verticalCenter
                     visible: input.text.length === 0
                     text: "PASSPHRASE"

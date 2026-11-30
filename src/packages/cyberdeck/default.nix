@@ -5,6 +5,7 @@
 
   `share/cyberdeck/shared` holds the QML components the greeter and the lock screen are built from,
   `share/cyberdeck/assets` the SVG artwork.
+  `share/sddm/themes/cyberdeck` is the greeter, with its own copy of the components.
   The licence covers the bundled fonts.
 */
 { pkgs }:
@@ -64,6 +65,10 @@ pkgs.stdenvNoCC.mkDerivation {
     mkdir -p $out/share/cyberdeck
     cp -r shared assets $out/share/cyberdeck/
     ln -s $out/share/fonts/truetype/cyberdeck $out/share/cyberdeck/shared/fonts
+
+    install -d $out/share/sddm/themes/cyberdeck
+    cp sddm/* $out/share/sddm/themes/cyberdeck/
+    cp -rL $out/share/cyberdeck/shared $out/share/sddm/themes/cyberdeck/components
 
     runHook postInstall
   '';

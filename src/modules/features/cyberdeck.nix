@@ -17,10 +17,32 @@
   greeter theme is loaded through the stable /run/current-system path, so the greeter's cache is
   cleared on every activation; otherwise an updated theme would keep showing its old version. The
   splash and the lock screen resolve their packages to the real store path, where Qt does not cache.
+
+  SDDM's X11 greeter defaults to Qt's virtual keyboard as input method, which opens a touch keyboard
+  whenever the password field takes focus, so the input method is switched off.
+
+  Both splashes are part of the show and stay up longer than the machines need. The boot hold keeps
+  Plymouth on screen until it has run for eight seconds, then fills the bar with the `online` status
+  and holds it for two more before the greeter starts. The login splash runs a ksplashqml that stays
+  for at least nine seconds.
 */
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cyberdeck = import ../../packages/cyberdeck { inherit pkgs; };
+  ksplashqml = import ../../packages/ksplashqml-hold { inherit pkgs; };
+  splashHold = pkgs.writeShellScript "cyberdeck-splash-hold" ''
+    pid=$(cat /run/plymouth/pid)
+    while [ "$(${pkgs.procps}/bin/ps -o etimes= -p "$pid" | tr -d ' ')" -lt 8 ] 2>/dev/null; do
+      sleep 0.25
+    done
+    ${config.boot.plymouth.package}/bin/plymouth update --status=online
+    sleep 2
+  '';
   cyberdeckFonts = pkgs.runCommand "cyberdeck-fonts" { } ''
     mkdir -p $out/share
     ln -s ${cyberdeck}/share/fonts $out/share/fonts
@@ -43,7 +65,23 @@ in
 
   services.displayManager.sddm = {
     theme = "cyberdeck";
+    settings.General.InputMethod = "";
     settings.Theme.CursorTheme = "oreo_spark_pink_cursors";
+  };
+
+  systemd.services.cyberdeck-splash-hold = {
+    description = "Keep the boot splash on screen for its full animation";
+    wantedBy = [ "multi-user.target" ];
+    before = [
+      "plymouth-quit.service"
+      "plymouth-quit-wait.service"
+      "display-manager.service"
+    ];
+    unitConfig.ConditionPathExists = "/run/plymouth/pid";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = splashHold;
+    };
   };
 
   boot.plymouth = {
@@ -62,7 +100,17 @@ in
     "plasma-kwin_wayland.service"
     "plasma-kwin_x11.service"
     "plasma-ksmserver.service"
-  ] (_: lockScreenHost);
+  ] (_: lockScreenHost)
+  // {
+    "plasma-ksplash.service" = {
+      overrideStrategy = "asDropin";
+      text = ''
+        [Service]
+        ExecStart=
+        ExecStart=${ksplashqml}/bin/ksplashqml
+      '';
+    };
+  };
 
   system.activationScripts.cyberdeckGreeterCache = ''
     rm -rf /var/lib/sddm/.cache/*/qmlcache

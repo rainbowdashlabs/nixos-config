@@ -31,6 +31,7 @@ in
     ];
 
   networking.hostName = "shepard";
+  networking.interfaces.enp8s0.wakeOnLan.enable = true;
 
   services.displayManager.sddm.wayland.enable = false;
 

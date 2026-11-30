@@ -1,10 +1,10 @@
 /**
   The Cyberdeck look for the Plasma session, set through plasma-manager: the Cyberdeck colour
-  scheme and Plasma style, candy-icons recoloured to the palette, the oreo spark pink cursor
-  (installed system-wide, where SDDM uses it too), the Cyberdeck login splash, and a Konsole profile
-  with the Cyberdeck colours and a yellow cursor. The profile keeps Konsole's previous font, Hack 10,
-  which plasma-manager requires to be named. The profile is a read-only link into the store: changes
-  to it belong here, and Konsole can only save edits into a cloned profile.
+  scheme, Plasma style and window decoration, candy-icons recoloured to the palette, the oreo spark
+  pink cursor (installed system-wide, where SDDM uses it too), the Cyberdeck login splash, and a
+  Konsole profile with the Cyberdeck colours and a yellow cursor. The profile keeps Konsole's
+  previous font, Hack 10, which plasma-manager requires to be named. The profile is a read-only link
+  into the store: changes to it belong here, and Konsole can only save edits into a cloned profile.
 
   `overrideConfig` stays off, so panels, shortcuts and everything else set in System Settings are
   left alone. plasma-manager's web search module would rewrite `kuriikwsfilterrc` with its defaults
@@ -24,6 +24,10 @@ in
     workspace = {
       colorScheme = "Cyberdeck";
       theme = "cyberdeck";
+      windowDecorations = {
+        library = "org.kde.kwin.aurorae";
+        theme = "__aurorae__svg__cyberdeck";
+      };
       iconTheme = "candy-icons-cyberdeck";
       cursor.theme = "oreo_spark_pink_cursors";
       splashScreen.theme = "dev.chojo.cyberdeck";

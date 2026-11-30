@@ -19,9 +19,11 @@ import math
 import pathlib
 import sys
 
+from svgparts import CYAN, DIM, MAGENTA, SURFACE, YELLOW, document, group, polygon, rectangle
+
 CELL = 12
 CUT = 6
-LINE = 1.5
+LINE = 2
 BAR = 3
 SHADOW = 16
 SHADOW_MARGIN = 12
@@ -29,12 +31,6 @@ GAP = 8
 FRAME_SPAN = 3 * CELL + GAP
 SHADOW_SPAN = 2 * SHADOW + CELL + GAP
 ROW_HEIGHT = max(FRAME_SPAN, SHADOW_SPAN)
-
-SURFACE = "#10101a"
-YELLOW = "#fcee0a"
-CYAN = "#00f0ff"
-MAGENTA = "#ff2a6d"
-DIM = "#879aa8"
 
 POSITIONS = {
     "topleft": (0, 0),
@@ -62,22 +58,6 @@ class Frame:
     bar_side: str = "bottom"
     margin: int = CELL - 2
     glow: str | None = None
-
-
-def polygon(points, colour, alpha):
-    """Returns a filled polygon."""
-    coords = " ".join(f"{x:g},{y:g}" for x, y in points)
-    return f'<polygon points="{coords}" fill="{colour}" fill-opacity="{alpha:g}"/>'
-
-
-def rectangle(x, y, width, height, colour, alpha):
-    """Returns a filled rectangle as a polygon."""
-    return polygon([(x, y), (x + width, y), (x + width, y + height), (x, y + height)], colour, alpha)
-
-
-def group(element_id, x, y, body):
-    """Returns one named element translated to its place on the canvas."""
-    return f'<g id="{element_id}" transform="translate({x:g},{y:g})">{body}</g>'
 
 
 def cut_at(position, frame):
@@ -135,7 +115,11 @@ def touches(position, side):
 
 def cell_body(position, frame, solid):
     """Returns the drawing of one cell: fill, neon edge and state bar, or the solid blur mask."""
-    shape = outline(position) if cut_at(position, frame) else [(0, 0), (CELL, 0), (CELL, CELL), (0, CELL)]
+    shape = (
+        outline(position)
+        if cut_at(position, frame)
+        else [(0, 0), (CELL, 0), (CELL, CELL), (0, CELL)]
+    )
     if solid:
         return polygon(shape, "#000000", 1)
     body = polygon(shape, frame.fill, frame.fill_alpha)
@@ -158,7 +142,7 @@ def cell_body(position, frame, solid):
 
 
 def shadow_elements(prefix, colour, x0, y0, gradient_ids):
-    """Returns the `shadow-*` elements: a soft halo in `colour` that fades out away from the frame."""
+    """Returns the `shadow-*` elements: a soft halo in `colour` fading away from the frame."""
     s, e = SHADOW, CELL
     out, defs = [], []
     layout = {
@@ -196,18 +180,24 @@ def shadow_elements(prefix, colour, x0, y0, gradient_ids):
         elif position in towards:
             x1, y1, x2, y2 = towards[position]
             defs.append(
-                f'<linearGradient id="{gradient_id}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">{stops}</linearGradient>'
+                f'<linearGradient id="{gradient_id}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">'
+                f"{stops}</linearGradient>"
             )
             body = f'<rect x="0" y="0" width="{w}" height="{h}" fill="url(#{gradient_id})"/>'
         else:
             cx, cy = corner_centre[position]
             defs.append(
-                f'<radialGradient id="{gradient_id}" cx="{cx}" cy="{cy}" r="1">{stops}</radialGradient>'
+                f'<radialGradient id="{gradient_id}" cx="{cx}" cy="{cy}" r="1">'
+                f"{stops}</radialGradient>"
             )
             body = f'<rect x="0" y="0" width="{w}" height="{h}" fill="url(#{gradient_id})"/>'
         out.append(group(f"{prefix}shadow-{position}", x0 + x, y0 + y, body))
     for side in ("top", "bottom", "left", "right"):
-        out.append(rectangle_element(f"{prefix}shadow-hint-{side}-margin", x0, y0 + 2 * s + e + 2, SHADOW_MARGIN))
+        out.append(
+            rectangle_element(
+                f"{prefix}shadow-hint-{side}-margin", x0, y0 + 2 * s + e + 2, SHADOW_MARGIN
+            )
+        )
     return defs, out
 
 
@@ -226,12 +216,21 @@ def frame_elements(prefix, frame, y0, masks, gradient_ids):
     for column, (mask_prefix, solid) in enumerate(variants):
         for position, (x, y) in POSITIONS.items():
             out.append(
-                group(f"{mask_prefix}{prefix}{position}", column * FRAME_SPAN + x, y0 + y, cell_body(position, frame, solid))
+                group(
+                    f"{mask_prefix}{prefix}{position}",
+                    column * FRAME_SPAN + x,
+                    y0 + y,
+                    cell_body(position, frame, solid),
+                )
             )
     for side in ("top", "bottom", "left", "right"):
-        out.append(rectangle_element(f"{prefix}hint-{side}-margin", 2 * FRAME_SPAN, y0, frame.margin))
+        out.append(
+            rectangle_element(f"{prefix}hint-{side}-margin", 2 * FRAME_SPAN, y0, frame.margin)
+        )
     if frame.glow:
-        glow_defs, glow = shadow_elements(prefix, frame.glow, 2 * FRAME_SPAN + CELL + GAP, y0, gradient_ids)
+        glow_defs, glow = shadow_elements(
+            prefix, frame.glow, 2 * FRAME_SPAN + CELL + GAP, y0, gradient_ids
+        )
         defs += glow_defs
         out += glow
     return defs, out
@@ -265,16 +264,14 @@ def write(root, name, frames, masks=True, extra=None):
         parts += extra(y)
     height = y + CELL + GAP
     width = 2 * FRAME_SPAN + CELL + GAP + SHADOW_SPAN
-    document = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}"><defs>{"".join(defs)}</defs>'
-        f'<rect id="hint-stretch-borders" x="{width - 4}" y="0" width="2" height="2" fill="#000000" fill-opacity="0"/>'
-        + "".join(parts)
-        + "</svg>"
+    stretch = (
+        f'<rect id="hint-stretch-borders" x="{width - 4}" y="0" width="2" height="2" '
+        f'fill="#000000" fill-opacity="0"/>'
     )
+    svg = document(width, height, [stretch] + parts, "".join(defs))
     path = pathlib.Path(root) / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(document, encoding="utf-8")
+    path.write_text(svg, encoding="utf-8")
 
 
 def surfaces(opaque):
@@ -284,7 +281,9 @@ def surfaces(opaque):
         return 0.97 if opaque else translucent
 
     return {
-        "widgets/panel-background.svg": Frame(SURFACE, alpha(0.86), YELLOW, 0.75, margin=4, glow=YELLOW),
+        "widgets/panel-background.svg": Frame(
+            SURFACE, alpha(0.86), YELLOW, 0.75, margin=4, glow=YELLOW
+        ),
         "dialogs/background.svg": Frame(SURFACE, alpha(0.92), YELLOW, 0.8, glow=YELLOW),
         "widgets/background.svg": Frame(SURFACE, alpha(0.88), CYAN, 0.55, glow=CYAN),
         "widgets/tooltip.svg": Frame(SURFACE, alpha(0.95), CYAN, 0.8, glow=CYAN),
@@ -292,7 +291,7 @@ def surfaces(opaque):
 
 
 def task_frames():
-    """Returns the task manager states for every panel location, with the bar facing the screen edge."""
+    """Returns the task manager states for every panel location, the bar facing the screen edge."""
     states = {
         "normal": Frame(SURFACE, 0.0, cut=False, margin=4),
         "hover": Frame(YELLOW, 0.1, cut=False, bar=YELLOW, margin=4),
@@ -310,7 +309,7 @@ def task_frames():
 
 
 def heading_frames():
-    """Returns the header and footer of plasmoid popups: a faint fill with a cyan rule towards the content."""
+    """Returns the plasmoid popup header and footer: faint fill, cyan rule towards the content."""
     return [
         ("header-", Frame(CYAN, 0.06, cut=False, bar=CYAN, bar_side="bottom", margin=6)),
         ("footer-", Frame(CYAN, 0.06, cut=False, bar=CYAN, bar_side="top", margin=6)),

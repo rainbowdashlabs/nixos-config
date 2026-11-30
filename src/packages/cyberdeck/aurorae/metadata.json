@@ -1,0 +1,9 @@
+{
+    "KPackageStructure": "KWin/Aurorae",
+    "KPlugin": {
+        "Description": "Cyberdeck window decoration: dark title bar with a cut corner and a neon edge",
+        "Id": "cyberdeck",
+        "Name": "Cyberdeck",
+        "Version": "1.0.0"
+    }
+}

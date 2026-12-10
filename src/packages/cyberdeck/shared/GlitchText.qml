@@ -5,7 +5,8 @@ import QtQuick
   and cyan by default, neon magenta and yellow on cyan text, and cyan and yellow on off-magenta
   text, so both halves of the split stay visible against the text.
   `typeOut()` types the text in character by character with a block cursor, `glitch()` triggers a
-  burst, and `autoGlitch` fires short bursts at random intervals.
+  burst, and `autoGlitch` fires short bursts at random intervals between `glitchMinInterval` and
+  `glitchMinInterval + glitchSpread` milliseconds.
 */
 Item {
     id: root
@@ -16,6 +17,8 @@ Item {
     property alias horizontalAlignment: label.horizontalAlignment
     property bool autoGlitch: false
     property int typeInterval: 45
+    property int glitchMinInterval: 2500
+    property int glitchSpread: 5000
 
     readonly property bool cyanText: Qt.colorEqual(color, Deck.primary)
                                      || Qt.colorEqual(color, Deck.text)
@@ -105,9 +108,9 @@ Item {
     Timer {
         running: root.autoGlitch && root.visible
         repeat: true
-        interval: 2500 + Math.random() * 5000
+        interval: root.glitchMinInterval + Math.random() * root.glitchSpread
         onTriggered: {
-            interval = 2500 + Math.random() * 5000;
+            interval = root.glitchMinInterval + Math.random() * root.glitchSpread;
             root.glitch();
         }
     }

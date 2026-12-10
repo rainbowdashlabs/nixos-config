@@ -2,7 +2,8 @@ import QtQuick
 
 /**
   Time and date, right-aligned, refreshed every second. `timeSize` scales the time for screens
-  where the clock is the main element.
+  where the clock is the main element. The time is as wide as its widest possible digits, so the
+  clock keeps its width when the minutes change.
 */
 Column {
     id: root
@@ -11,9 +12,21 @@ Column {
 
     spacing: 2
 
+    FontMetrics {
+        id: metrics
+        font: time.font
+    }
+
     Text {
         id: time
         anchors.right: parent.right
+        width: {
+            let digit = 0;
+            for (let d = 0; d <= 9; d++)
+                digit = Math.max(digit, metrics.advanceWidth(String(d)));
+            return Math.ceil(digit * 4 + metrics.advanceWidth(":") + font.letterSpacing * 5);
+        }
+        horizontalAlignment: Text.AlignRight
         color: Deck.primary
         font.family: Deck.headingFont
         font.pixelSize: root.timeSize

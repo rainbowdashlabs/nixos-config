@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Category": "Date and Time",
+        "Description": "Cyberdeck clock with time and date",
+        "Icon": "clock",
+        "Id": "dev.chojo.cyberdeck.clock",
+        "Name": "Cyberdeck Clock",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

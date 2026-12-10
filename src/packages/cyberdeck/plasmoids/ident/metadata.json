@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Category": "System Information",
+        "Description": "Cyberdeck identity block with user, host, system and live load",
+        "Icon": "computer",
+        "Id": "dev.chojo.cyberdeck.ident",
+        "Name": "Cyberdeck Ident",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

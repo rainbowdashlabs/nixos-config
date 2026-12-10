@@ -14,6 +14,13 @@
   on every activation and undo choices made in System Settings, so that file is not managed. The
   lock screen is not set here: kscreenlocker takes it from the shell package named in
   `PLASMA_DEFAULT_SHELL` (see the system's cyberdeck feature).
+
+  The Cyberdeck desktop widgets are placed by a startup script that plasma-manager runs at login
+  once per change of a desktop script: on every desktop that has none of them yet, the identity block
+  goes into the bottom left corner and the clock into the bottom right of the area the screen's
+  panels leave free. Widgets moved by hand stay where they are; widgets removed by hand come back
+  only when a desktop script changes. A widget that cannot be created fails the script, so it runs
+  again at the next login.
 */
 { lib, pkgs, ... }:
 let
@@ -34,6 +41,38 @@ in
       iconTheme = "candy-icons-cyberdeck";
       cursor.theme = "oreo_spark_pink_cursors";
       splashScreen.theme = "dev.chojo.cyberdeck";
+    };
+    startup.desktopScript.cyberdeck_widgets = {
+      priority = 4;
+      text = ''
+        const margin = 48;
+        const ident = { name: "dev.chojo.cyberdeck.ident", width: 640, height: 200 };
+        const clock = { name: "dev.chojo.cyberdeck.clock", width: 360, height: 200 };
+
+        const panelThickness = (screen, location) => panels()
+          .filter(panel => panel.screen === screen && panel.location === location)
+          .reduce((thickness, panel) => Math.max(thickness, panel.height), 0);
+
+        const place = (desktop, widget, x, y) => {
+          const added = desktop.addWidget(widget.name, x, y, widget.width, widget.height);
+          if (added instanceof Error)
+            throw added;
+        };
+
+        for (const desktop of desktops()) {
+          if (desktop.screen < 0)
+            continue;
+          if (desktop.widgets(ident.name).length + desktop.widgets(clock.name).length > 0)
+            continue;
+          const screen = screenGeometry(desktop.screen);
+          const width = screen.width - panelThickness(desktop.screen, "left")
+                                     - panelThickness(desktop.screen, "right");
+          const height = screen.height - panelThickness(desktop.screen, "top")
+                                       - panelThickness(desktop.screen, "bottom");
+          place(desktop, ident, margin, height - margin - ident.height);
+          place(desktop, clock, width - margin - clock.width, height - margin - clock.height);
+        }
+      '';
     };
     configFile = {
       kuriikwsfilterrc = lib.mkForce { };

@@ -16,5 +16,6 @@
         source = ../../../../nix-assets/ssh/config;
         force = true;
     };
+    file.".ssh/keys".source = ../../../../nix-assets/ssh/keys;
   };
 }

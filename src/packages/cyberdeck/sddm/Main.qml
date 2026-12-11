@@ -13,6 +13,11 @@ import "components"
   The roles of `userModel` and `sessionModel` are read through instantiators, since SDDM only
   exposes them per delegate. A user without a picture of their own gets the sigil instead of the
   default face SDDM points at.
+
+  SDDM opens one window per screen and, on X11, no window manager activates any of them, so the
+  password field would hold focus inside its window without receiving key presses. The window on the
+  primary screen therefore activates itself and focuses the panel shortly after it appears, and
+  again whenever the pointer moves while the panel lacks keyboard focus.
 */
 Rectangle {
     id: root
@@ -28,6 +33,21 @@ Rectangle {
 
     function wake() {
         backdrop.wake();
+        if (!panel.activeFocus)
+            takeKeyboard();
+    }
+
+    function takeKeyboard() {
+        if (!root.primary || !root.Window.window)
+            return;
+        root.Window.window.requestActivate();
+        panel.forceActiveFocus();
+    }
+
+    Timer {
+        interval: 200
+        running: root.primary
+        onTriggered: root.takeKeyboard()
     }
 
     function ownPicture(icon) {

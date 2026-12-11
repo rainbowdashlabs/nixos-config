@@ -13,6 +13,7 @@
       ./flakes.nix
       ./vpn.nix
       ./cyberdeck.nix
+      ./remote-access.nix
     ];
 
 }

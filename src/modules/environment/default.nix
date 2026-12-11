@@ -154,7 +154,6 @@ in
         coreutils-full
         gparted
         # bootloading
-        refind
         efibootmgr
         # java
         (gradle.overrideAttrs {

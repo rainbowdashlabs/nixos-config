@@ -8,5 +8,6 @@
     ./zsh.nix
     ./direnv.nix
     ./plasma.nix
+    ./reboot-to-nixos.nix
   ];
 }

@@ -20,6 +20,9 @@
   identity block in the top left corner and the clock in the top right of the area the screen's
   panels leave free. Widgets moved or removed by hand stay that way until a desktop script changes.
   A widget that cannot be created fails the script, so it runs again at the next login.
+
+  Spectacle is excluded from session restore: it stays resident after a capture, so it would be
+  restored on the next login and open its region selection right away.
 */
 { lib, pkgs, ... }:
 let
@@ -41,6 +44,10 @@ in
       cursor.theme = "oreo_spark_pink_cursors";
       splashScreen.theme = "dev.chojo.cyberdeck";
     };
+    session.sessionRestore.excludeApplications = [
+      "spectacle"
+      "org.kde.spectacle"
+    ];
     startup.desktopScript.cyberdeck_widgets = {
       priority = 4;
       text = ''

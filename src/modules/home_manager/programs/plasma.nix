@@ -16,11 +16,10 @@
   `PLASMA_DEFAULT_SHELL` (see the system's cyberdeck feature).
 
   The Cyberdeck desktop widgets are placed by a startup script that plasma-manager runs at login
-  once per change of a desktop script: on every desktop that has none of them yet, the identity block
-  goes into the bottom left corner and the clock into the bottom right of the area the screen's
-  panels leave free. Widgets moved by hand stay where they are; widgets removed by hand come back
-  only when a desktop script changes. A widget that cannot be created fails the script, so it runs
-  again at the next login.
+  once per change of a desktop script: on every desktop it replaces the Cyberdeck widgets with the
+  identity block in the top left corner and the clock in the top right of the area the screen's
+  panels leave free. Widgets moved or removed by hand stay that way until a desktop script changes.
+  A widget that cannot be created fails the script, so it runs again at the next login.
 */
 { lib, pkgs, ... }:
 let
@@ -62,15 +61,13 @@ in
         for (const desktop of desktops()) {
           if (desktop.screen < 0)
             continue;
-          if (desktop.widgets(ident.name).length + desktop.widgets(clock.name).length > 0)
-            continue;
+          [...desktop.widgets(ident.name), ...desktop.widgets(clock.name)]
+            .forEach(widget => widget.remove());
           const screen = screenGeometry(desktop.screen);
           const width = screen.width - panelThickness(desktop.screen, "left")
                                      - panelThickness(desktop.screen, "right");
-          const height = screen.height - panelThickness(desktop.screen, "top")
-                                       - panelThickness(desktop.screen, "bottom");
-          place(desktop, ident, margin, height - margin - ident.height);
-          place(desktop, clock, width - margin - clock.width, height - margin - clock.height);
+          place(desktop, ident, margin, margin);
+          place(desktop, clock, width - margin - clock.width, margin);
         }
       '';
     };

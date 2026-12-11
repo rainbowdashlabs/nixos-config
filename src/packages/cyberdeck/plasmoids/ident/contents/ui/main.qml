@@ -10,7 +10,7 @@ import "components"
   Cyberdeck identity block for the desktop: the sigil and the CYBERDECK wordmark, `USER@HOST`, a
   system line with the OS, kernel and uptime, and live CPU, memory and network load.
 
-  The panel hugs its content in the bottom left corner of whatever area the widget is given, so it
+  The panel hugs its content in the top left corner of whatever area the widget is given, so it
   stays in place when the widget is resized. Values come from ksystemstats and refresh every two
   seconds; the uptime every minute. The wordmark types out once and glitches every 10 to 30 seconds.
 */
@@ -70,7 +70,7 @@ PlasmoidItem {
         HudPanel {
             id: panel
             anchors.left: parent.left
-            anchors.bottom: parent.bottom
+            anchors.top: parent.top
             spacing: 10
 
             Brand {

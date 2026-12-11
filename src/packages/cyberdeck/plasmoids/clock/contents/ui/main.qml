@@ -6,7 +6,7 @@ import "components"
 
 /**
   Cyberdeck clock for the desktop: a large time with the date under it, right aligned on a panel
-  whose cut corners mirror the identity block. The panel hugs its content in the bottom right
+  whose cut corners mirror the identity block. The panel hugs its content in the top right
   corner of whatever area the widget is given.
 */
 PlasmoidItem {
@@ -24,7 +24,7 @@ PlasmoidItem {
         HudPanel {
             id: panel
             anchors.right: parent.right
-            anchors.bottom: parent.bottom
+            anchors.top: parent.top
             mirrored: true
             spacing: 4
 

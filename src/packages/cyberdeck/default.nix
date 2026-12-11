@@ -22,6 +22,8 @@
   schemes for Qt/KDE apps and Konsole.
   `share/plymouth/themes/cyberdeck` is the boot splash, a Plymouth script theme with its artwork
   rendered from SVG at build time.
+  `share/refind/themes/cyberdeck` is the rEFInd theme: background, selection frames, entry and tool
+  icons and a bitmap label font, all rendered from SVG by `refind/generate.py`.
   The licence covers the bundled fonts.
 */
 { pkgs }:
@@ -146,6 +148,14 @@ pkgs.stdenvNoCC.mkDerivation {
     fill segment "#00f0ff" "" $theme/segment-on.png
     fill segment "#0d2a30" "" $theme/segment-off.png
     fill segment "#ec4f8e" "" $theme/segment-full.png
+
+    refind=$out/share/refind/themes/cyberdeck
+    install -Dm644 refind/theme.conf $refind/theme.conf
+    PYTHONPATH=. python3 refind/generate.py $TMPDIR/refind
+    (cd $TMPDIR/refind && find . -name "*.svg") | while read -r svg; do
+      install -d "$refind/$(dirname "$svg")"
+      rsvg-convert "$TMPDIR/refind/$svg" -o "$refind/''${svg%.svg}.png"
+    done
 
     runHook postInstall
   '';

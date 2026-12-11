@@ -1,16 +1,18 @@
-"""SVG building blocks and the Cyberdeck palette, shared by the style and decoration generators.
+"""SVG building blocks and the Cyberdeck palette, shared by the style, decoration
+and rEFInd generators.
 
-Colours are named by role: PRIMARY (cyan) for frames, edges and focus, ACCENT (off-magenta)
-for hover and active states, DETAIL (yellow) for tiny marks, ALERT (off-red) for errors
-and attention.
+Colours are named by role: PRIMARY (cyan) for frames, edges and focus, TEXT (a softer cyan)
+for running text, ACCENT (off-magenta) for hover and active states, DETAIL (yellow) for tiny
+marks, ALERT (off-red) for errors and attention.
 
-Shapes are emitted as filled polygons only: a stroke would reach outside its element and enlarge
-the bounds that KSvg uses to size frame slices.
+The helpers here emit shapes as filled polygons only: a stroke would reach outside its element
+and enlarge the bounds that KSvg uses to size frame slices.
 """
 
 SURFACE = "#10101a"
 BACKGROUND = "#0a0a12"
 PRIMARY = "#00f0ff"
+TEXT = "#5ef6ff"
 ACCENT = "#ec4f8e"
 DETAIL = "#fcee0a"
 ALERT = "#ff5f58"

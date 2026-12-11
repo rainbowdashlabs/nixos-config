@@ -45,8 +45,8 @@ in
       priority = 4;
       text = ''
         const margin = 48;
-        const ident = { name: "dev.chojo.cyberdeck.ident", width: 640, height: 200 };
-        const clock = { name: "dev.chojo.cyberdeck.clock", width: 360, height: 200 };
+        const ident = { name: "dev.chojo.cyberdeck.ident", width: 600, height: 168 };
+        const clock = { name: "dev.chojo.cyberdeck.clock", width: 344, height: 168 };
 
         const panelThickness = (screen, location) => panels()
           .filter(panel => panel.screen === screen && panel.location === location)

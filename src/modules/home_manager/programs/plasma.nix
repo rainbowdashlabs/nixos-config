@@ -22,7 +22,8 @@
   A widget that cannot be created fails the script, so it runs again at the next login.
 
   Spectacle is excluded from session restore: it stays resident after a capture, so it would be
-  restored on the next login and open its region selection right away.
+  restored on the next login and open its region selection right away. On Wayland the fallback
+  session save matches the exclusions against the full app ID, desktop file suffix included.
 */
 { lib, pkgs, ... }:
 let
@@ -47,6 +48,7 @@ in
     session.sessionRestore.excludeApplications = [
       "spectacle"
       "org.kde.spectacle"
+      "org.kde.spectacle.desktop"
     ];
     startup.desktopScript.cyberdeck_widgets = {
       priority = 4;

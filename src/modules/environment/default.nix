@@ -118,6 +118,7 @@ in
         libgcc
         wireguard-tools
         pipenv
+        uv
         poetry
         git-lfs
         lazygit

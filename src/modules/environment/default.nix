@@ -1,10 +1,21 @@
-{ config, pkgs, inputs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 
 let
   unstablePkgs = import inputs.nixpkgs-unstable {
     inherit (pkgs.stdenv.hostPlatform) system;
     config.allowUnfree = true;
   };
+
+  cudaPkgs = import inputs.nixpkgs {
+    inherit (pkgs.stdenv.hostPlatform) system;
+    config = {
+      allowUnfree = true;
+      cudaSupport = true;
+    };
+  };
+
+  hasNvidia = lib.elem "nvidia" config.services.xserver.videoDrivers;
+  blenderForGpu = if hasNvidia then cudaPkgs.blender else pkgs.blender;
 
   # JetBrains UI fix: run the IDEs on JBR 25 (JCEF) with system fontconfig.
   # Ported from https://github.com/TheZexquex/NixConfig (jbrFixOverlay).
@@ -125,6 +136,7 @@ in
         gh
         jq
         unzip
+        bambu-studio
         # communication
         thunderbird
         discord-ptb
@@ -137,7 +149,7 @@ in
         flameshot
         mpv
         vlc
-        blender
+        blenderForGpu
         #libreoffice
         onlyoffice-desktopeditors
         nextcloud-client

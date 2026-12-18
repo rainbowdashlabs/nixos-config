@@ -2,17 +2,44 @@ usage() {
   cat >&2 <<EOF
 Usage: git place clone <url>   clone into the dev tree, asking work/private and a category
        git place move          move the current repository to another category
+       git place sync          clone every repository of the manifest that is missing here
+       git place scan          record every repository of the dev tree in the manifest
 
 Work:    $work_root/[category/]<repo>
 Private: $private_root/<owner>/[category/]<repo>
 
-The final path is printed on stdout, everything else goes to stderr.
+Clone and move keep the manifest (\$GIT_PLACE_MANIFEST, one "path<TAB>remote" per line) current,
+so every machine rebuilds the same layout with sync. Clone, move and sync also link the
+repository's concept folder with concept-link. The final path is printed on stdout, everything
+else goes to stderr.
 EOF
 }
 
 dev_root=${GIT_PLACE_ROOT:-$HOME/dev}
 work_root=$dev_root/work
 private_root=$dev_root/private
+manifest=${GIT_PLACE_MANIFEST:-}
+
+record() {
+  local rel=$1 url=$2 old=${3:-}
+  [ -n "$manifest" ] || return 0
+  mkdir -p "$(dirname "$manifest")"
+  touch "$manifest"
+  {
+    awk -F '\t' -v rel="$rel" -v old="$old" '$1 != rel && $1 != old' "$manifest"
+    [ -z "$url" ] || printf '%s\t%s\n' "$rel" "$url"
+  } | sort -u >"$manifest.tmp"
+  mv "$manifest.tmp" "$manifest"
+}
+
+remote_of() {
+  git -C "$1" remote get-url origin 2>/dev/null || true
+}
+
+repositories() {
+  find "$dev_root" \( -name node_modules -o \( -name '.?*' ! -name .git \) \) -prune \
+    -o -name .git -type d -printf '%h\n' -prune 2>/dev/null | sort
+}
 
 die() {
   echo "git place: $*" >&2
@@ -115,6 +142,8 @@ cmd_clone() {
     rmdir -p --ignore-fail-on-non-empty "$(dirname "$target")" 2>/dev/null || true
     exit 1
   fi
+  record "${target#"$dev_root"/}" "$url"
+  concept-link repo "$target" || true
   printf '%s\n' "$target"
 }
 
@@ -140,11 +169,52 @@ cmd_move() {
   mv "$current" "$target"
   rmdir -p --ignore-fail-on-non-empty "$(dirname "$current")" 2>/dev/null || true
   echo "moved $current -> $target" >&2
+  record "${target#"$dev_root"/}" "$(remote_of "$target")" "${current#"$dev_root"/}"
+  concept-link moved "$current" "$target" || true
   printf '%s\n' "$target"
+}
+
+cmd_sync() {
+  [ $# -eq 0 ] || { usage; exit 1; }
+  [ -n "$manifest" ] || die "GIT_PLACE_MANIFEST is not set"
+  [ -f "$manifest" ] || die "no manifest at $manifest"
+  local rel url target failed=0
+  while IFS=$'\t' read -r rel url; do
+    [ -n "$rel" ] && [ -n "$url" ] || continue
+    target=$dev_root/$rel
+    [ -e "$target" ] && continue
+    mkdir -p "$(dirname "$target")"
+    if git clone "$url" "$target" >&2; then
+      concept-link repo "$target" || true
+    else
+      echo "git place: could not clone $url into $target" >&2
+      failed=1
+    fi
+  done <"$manifest"
+  concept-link || true
+  return "$failed"
+}
+
+cmd_scan() {
+  [ $# -eq 0 ] || { usage; exit 1; }
+  [ -n "$manifest" ] || die "GIT_PLACE_MANIFEST is not set"
+  local dir url count=0
+  while IFS= read -r dir; do
+    url=$(remote_of "$dir")
+    if [ -z "$url" ]; then
+      echo "git place: no origin, not recorded: $dir" >&2
+      continue
+    fi
+    record "${dir#"$dev_root"/}" "$url"
+    count=$((count + 1))
+  done < <(repositories)
+  echo "recorded $count repositories in $manifest" >&2
 }
 
 case ${1:-} in
   clone) shift; cmd_clone "$@" ;;
   move) shift; cmd_move "$@" ;;
+  sync) shift; cmd_sync "$@" ;;
+  scan) shift; cmd_scan "$@" ;;
   *) usage; exit 1 ;;
 esac

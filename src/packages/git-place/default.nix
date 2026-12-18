@@ -1,4 +1,7 @@
-{ pkgs }:
+{
+  pkgs,
+  manifest ? "",
+}:
 pkgs.writeShellApplication {
   name = "git-place";
   runtimeInputs = with pkgs; [
@@ -7,6 +10,10 @@ pkgs.writeShellApplication {
     coreutils
     findutils
     gnused
+    gawk
+    (import ../concept-link { inherit pkgs; })
   ];
-  text = builtins.readFile ./git-place.sh;
+  text = ''
+    GIT_PLACE_MANIFEST=''${GIT_PLACE_MANIFEST:-${manifest}}
+  '' + builtins.readFile ./git-place.sh;
 }

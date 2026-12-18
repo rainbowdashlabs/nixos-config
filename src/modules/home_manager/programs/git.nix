@@ -4,6 +4,11 @@
   programs.git = {
     enable = true;
 
+    ignores = [
+      "**/.claude/settings.local.json"
+      ".concept"
+    ];
+
     signing = {
       key = null; # Let gpg decide
       signByDefault = true;
@@ -59,4 +64,6 @@
       }
     ];
   };
+
+  xdg.configFile."git/ignore".force = true;
 }

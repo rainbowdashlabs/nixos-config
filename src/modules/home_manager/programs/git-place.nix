@@ -2,12 +2,22 @@
   `git place`: clones into ~/dev/work or ~/dev/private/<owner>, sorted into categories, and moves
   repositories between categories. `git clone <url>` with nothing else is routed through it in zsh,
   and the shell follows into the new directory. Anything else reaches git untouched, and
-  `command git clone` always does.
+  `command git clone` always does. Clone and move record each repository in a manifest in the assets
+  checkout, so `git place sync` gives every machine the same dev tree.
+
+  `concept-link` keeps each repository's .concept folder in Nextcloud and leaves a symlink in the
+  repository, so concepts follow to every machine without being committed.
 */
-{ pkgs, ... }:
+{ pkgs, config, ... }:
 
 {
-  home.packages = [ (import ../../../packages/git-place { inherit pkgs; }) ];
+  home.packages = [
+    (import ../../../packages/git-place {
+      inherit pkgs;
+      manifest = "${config.assets.checkout}/dev/repos.tsv";
+    })
+    (import ../../../packages/concept-link { inherit pkgs; })
+  ];
 
   programs.zsh.initContent = ''
     git() {

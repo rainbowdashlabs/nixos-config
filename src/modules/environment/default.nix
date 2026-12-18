@@ -137,6 +137,7 @@ in
         jq
         unzip
         bambu-studio
+        streamcontroller
         # communication
         thunderbird
         discord-ptb
@@ -207,6 +208,8 @@ in
 
 
   };
+
+  services.udev.packages = [ pkgs.streamcontroller ];
   # Additional setting for android studio
   #androidenv.accept_license = true;
 }

@@ -89,7 +89,7 @@ let
               --set ${envVarPrefix}_JDK "${jetbrainsJdkPatched}" \
               --set FONTCONFIG_FILE "/etc/fonts/fonts.conf" \
               --set FONTCONFIG_PATH "/etc/fonts" \
-              --prefix LD_LIBRARY_PATH : "${unstablePkgs.lib.makeLibraryPath (with unstablePkgs; [ fontconfig freetype ])}"
+              --prefix LD_LIBRARY_PATH : "${unstablePkgs.lib.makeLibraryPath (with unstablePkgs; [ fontconfig freetype libsecret ])}"
           fi
         done
       '';

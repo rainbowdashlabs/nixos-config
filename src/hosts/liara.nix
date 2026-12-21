@@ -34,8 +34,9 @@ in
 
   networking.hostName = "liara";
 
+  programs.ultrastar.enable = true;
+
   environment.systemPackages = [
-    pkgs.ultrastardx
     citrixPkgs.citrix_workspace
   ];
 

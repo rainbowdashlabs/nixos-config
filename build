@@ -24,6 +24,10 @@ as_user() {
     fi
 }
 
+# The devShell provides tools (like jq) that may not be on root's PATH.
+DEVSHELL_PATH=$(as_user nix develop "$SCRIPT_DIR" --command sh -c 'echo "$PATH"' 2>/dev/null) \
+    && export PATH="$DEVSHELL_PATH"
+
 # Git, as the invoking user rather than as root. Git refuses to work in a repository owned by
 # somebody else, and forcing it past that would leave root-owned objects behind in .git that break
 # every later git command from a normal shell.

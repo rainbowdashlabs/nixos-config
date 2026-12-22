@@ -12,8 +12,7 @@ let
   unstablePkgs = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 in
 {
-  imports = [ inputs.openlogi.nixosModules.default ];
-
+  # nixpkgs 26.11 ships its own openlogi module, so we no longer import the flake's.
   programs.openlogi = {
     enable = true;
     package = upstream.overrideAttrs (old: {

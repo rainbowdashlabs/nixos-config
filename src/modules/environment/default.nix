@@ -101,6 +101,9 @@ in
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 
+  # fastmcp-slim is marked broken in 26.11 but builds fine; needed by the mymcp service.
+  nixpkgs.config.problems.handlers.fastmcp-slim.broken = "warn";
+
   environment = {
 
     # Some wayland enforcer shit
@@ -192,10 +195,10 @@ in
         }))
       ]) ++
       (with unstablePkgs; [
-        (jbUiFix "IDEA" jetbrains.idea)
-        (jbUiFix "DATAGRIP" jetbrains.datagrip)
-        (jbUiFix "WEBSTORM" jetbrains.webstorm)
-        (jbUiFix "PYCHARM" jetbrains.pycharm)
+        (jbUiFix "IDEA" intellij-idea)
+        (jbUiFix "DATAGRIP" datagrip)
+        (jbUiFix "WEBSTORM" webstorm)
+        (jbUiFix "PYCHARM" pycharm)
         discord
         claude-code
         # emulation

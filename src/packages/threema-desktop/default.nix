@@ -1,6 +1,6 @@
 {pkgs}: let
   inherit (pkgs) lib;
-  electronMajor = "40";
+  electronMajor = "43";
 
   electronPkgs = import pkgs.path {
     inherit (pkgs.stdenv.hostPlatform) system;

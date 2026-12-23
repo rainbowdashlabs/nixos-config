@@ -13,10 +13,6 @@
       url = "github:NixOS/nixos-hardware";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    openlogi = {
-      url = "github:AprilNEA/OpenLogi?dir=packaging";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
     affinity-nix.url = "github:mrshmllow/affinity-nix";
     plasma-manager = {
       url = "github:nix-community/plasma-manager";

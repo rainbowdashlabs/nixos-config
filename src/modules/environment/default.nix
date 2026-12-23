@@ -101,9 +101,6 @@ in
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 
-  # fastmcp-slim is marked broken in 26.11 but builds fine; needed by the mymcp service.
-  nixpkgs.config.problems.handlers.fastmcp-slim.broken = "warn";
-
   environment = {
 
     # Some wayland enforcer shit

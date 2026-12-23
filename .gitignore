@@ -34,3 +34,4 @@ bin/
 /logs
 /.concept
 /result
+/.direnv

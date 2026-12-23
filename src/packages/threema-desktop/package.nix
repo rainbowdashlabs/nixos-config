@@ -151,7 +151,8 @@ in
 
       for module in argon2 better-sqlcipher; do
         (cd "$(readlink -f apps/desktop/node_modules/$module)" \
-          && node ${nodejs_22}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js \
+          && CFLAGS="-Wno-implicit-fallthrough" CXXFLAGS="-Wno-implicit-fallthrough" \
+            node ${nodejs_22}/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js \
             rebuild --release --nodedir=${electron.headers})
       done
 

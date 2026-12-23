@@ -73,6 +73,7 @@ in
         mpv
         vlc
         blenderForGpu
+        (import ../../packages/blender-mcp { inherit pkgs; })
         #libreoffice
         onlyoffice-desktopeditors
         nextcloud-client

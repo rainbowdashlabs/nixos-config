@@ -54,6 +54,7 @@ in
 
   environment.systemPackages = [
     citrixPkgs.citrix_workspace
+    pkgs.bambu-studio
   ];
 
 

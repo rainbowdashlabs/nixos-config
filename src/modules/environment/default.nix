@@ -59,7 +59,6 @@ in
         gh
         jq
         unzip
-        bambu-studio
         streamcontroller
         # communication
         thunderbird

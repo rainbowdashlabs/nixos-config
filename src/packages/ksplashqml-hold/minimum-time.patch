@@ -5,26 +5,35 @@
  #include <QPixmap>
  #include <QScreen>
 +#include <QTimer>
- 
- #include <KWindowSystem>
- 
+
+ #include <KConfigGroup>
+ #include <KSharedConfig>
 @@ -24,6 +25,7 @@
- #include <LayerShellQt/Shell>
- 
+ #include <PlasmaQuick/PlasmaQuick>
+
  #define TEST_STEP_INTERVAL 2000
 +#define MINIMUM_SHOWN_MS 9000
- 
+
  /**
   * There are 6 stages in ksplash
 @@ -41,6 +43,7 @@
      , m_testing(false)
      , m_window(false)
+     , m_engine(PlasmaQuick::globalEngine())
++    , m_shown(QElapsedTimer{})
  {
-+    m_shown.start();
      QCommandLineParser parser;
      parser.addOption(QCommandLineOption(QStringLiteral("test"), QStringLiteral("Run in test mode")));
-     parser.addOption(QCommandLineOption(QStringLiteral("window"), QStringLiteral("Run in windowed mode")));
-@@ -114,7 +117,10 @@
+@@ -48,6 +51,8 @@
+     parser.addOption(QCommandLineOption(QStringLiteral("nofork"), QStringLiteral("Don't fork")));
+     parser.addOption(QCommandLineOption(QStringLiteral("pid"), QStringLiteral("Print the pid of the child process")));
+     parser.addPositionalArgument(QStringLiteral("theme"), QStringLiteral("Path to the theme to test"));
++
++    m_shown.start();
+     parser.addHelpOption();
+
+     parser.process(*this);
+@@ -114,7 +119,10 @@
  {
      m_stage = stage;
      if (m_stage == 6) {
@@ -40,17 +49,17 @@
 +++ b/ksplash/ksplashqml/splashapp.h
 @@ -8,6 +8,7 @@
  #pragma once
- 
+
  #include <QBasicTimer>
 +#include <QElapsedTimer>
  #include <QGuiApplication>
  #include <QObject>
- 
-@@ -38,6 +39,7 @@
-     QStringList m_stages;
+
+@@ -39,6 +40,7 @@
      QBasicTimer m_timer;
      QString m_theme;
+     std::shared_ptr<QQmlEngine> m_engine;
 +    QElapsedTimer m_shown;
- 
+
  private Q_SLOTS:
      void adoptScreen(QScreen *);

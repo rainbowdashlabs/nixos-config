@@ -6,7 +6,8 @@
   checkout, so `git place sync` gives every machine the same dev tree.
 
   `concept-link` keeps each repository's .concept folder in Nextcloud and leaves a symlink in the
-  repository, so concepts follow to every machine without being committed.
+  repository, so concepts follow to every machine without being committed. `concept-link add` does
+  the same for any other folder in the dev tree.
 */
 { pkgs, config, ... }:
 

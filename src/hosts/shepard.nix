@@ -53,7 +53,7 @@ in
 #  });
 
   environment.systemPackages = [
-    citrixPkgs.citrix_workspace
+    (import ../packages/citrix-workspace { inherit (citrixPkgs) citrix-workspace requireFile; })
     pkgs.bambu-studio
   ];
 

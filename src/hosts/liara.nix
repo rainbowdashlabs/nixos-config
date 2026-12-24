@@ -37,7 +37,7 @@ in
   programs.ultrastar.enable = true;
 
   environment.systemPackages = [
-    citrixPkgs.citrix_workspace
+    (import ../packages/citrix-workspace { inherit (citrixPkgs) citrix-workspace requireFile; })
   ];
 
   system.stateVersion = "23.11";

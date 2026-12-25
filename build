@@ -98,11 +98,13 @@ update_inputs() {
 # no git, no SSH, nothing to fetch for `self`. The inputs are locked by hash in flake.lock and
 # resolve from the store when already present.
 #
-# `nix flake lock` first: `metadata` would write a missing lock entry to the checkout but hand back
-# a copy made before it did so. Both are no-ops when flake.lock is complete.
+# `nix flake lock` first: `archive` would write a missing lock entry to the checkout but hand back
+# a copy made before it did so. Both are no-ops when flake.lock is complete. `archive` rather than
+# `metadata` because Nix 2.35 hands back a lazy path from `metadata` that is not in the store yet, and
+# root then fails on it with "No such file or directory"; `archive` copies the source in.
 flake_source() {
     as_user nix flake lock "$SCRIPT_DIR" >&2 || return 1
-    as_user nix flake metadata --json "$SCRIPT_DIR" | jq -er .path
+    as_user nix flake archive --json "$SCRIPT_DIR" | jq -er .path
 }
 
 update_hardware_config() {
@@ -123,7 +125,79 @@ rebuild() {
     SRC=$(flake_source) || { echo "Failed to prepare the flake source, not rebuilding."; return 1; }
     echo "Flake source: $SRC"
     echo "Running nixos-rebuild $action for host: $HOST"
-    nixos-rebuild "$action" --flake "$SRC#$HOST"
+    if has_progress_display; then
+        rebuild_with_progress "$action"
+    else
+        nixos-rebuild "$action" --flake "$SRC#$HOST"
+    fi
+}
+
+# True when nix-output-monitor is on PATH (from the devShell) and a terminal can be written to.
+# Neither holds when the script runs without a terminal, and it then falls back to plain output.
+has_progress_display() {
+    command -v nom >/dev/null 2>&1 && (true > /dev/tty) 2>/dev/null
+}
+
+# Runs nixos-rebuild with nix-output-monitor drawing the live progress: builds and downloads as
+# done/total, the elapsed time, and for each running build its duration on earlier runs.
+#
+# The display goes straight to /dev/tty, past the timestamping log pipeline, which would otherwise
+# record every redraw. Nix reports in its JSON format, kept next to the log as <log>-nix.jsonl, and
+# afterwards the plain lines and Nix's errors and warnings from it are written into the log, so a
+# failed build still shows up there in readable form. The exit status of nixos-rebuild crosses the
+# pipe through a file, for the same reason as the status of the whole script.
+#
+# Build output is reduced to download progress for the display, see build_output_as_progress.
+rebuild_with_progress() {
+    NIX_JSON_LOG="${LOG_FILE%.log}-nix.jsonl"
+    REBUILD_STATUS_FILE=$(mktemp)
+    echo "Progress is shown on the terminal, the raw Nix log goes to $NIX_JSON_LOG"
+    {
+        nixos-rebuild "$1" --flake "$SRC#$HOST" --log-format internal-json -v
+        echo $? > "$REBUILD_STATUS_FILE"
+    } 2>&1 | tee "$NIX_JSON_LOG" | build_output_as_progress | nom --json > /dev/tty 2>&1
+    REBUILD_STATUS=$(cat "$REBUILD_STATUS_FILE" 2>/dev/null)
+    rm -f "$REBUILD_STATUS_FILE"
+    summarize_nix_log "$NIX_JSON_LOG"
+    return "${REBUILD_STATUS:-1}"
+}
+
+# Filters a Nix JSON log stream for nix-output-monitor: build output becomes at most one status per
+# build, everything else passes unchanged.
+#
+# nix-output-monitor prints every output line of a running build above its tree. Fetch builds such
+# as the JetBrains tarballs write curl's progress meter there, several unreadable lines per second.
+# A curl progress line is turned into a phase update of its build instead, which nix-output-monitor
+# shows next to that build in the tree and replaces on every update ("↓ 9% of 1.14G · 1.37M/s ·
+# 12:51 left"). All other output lines are dropped. They stay in the raw log, and a failed build
+# still has its last lines in Nix's error message.
+build_output_as_progress() {
+    jq -R -r --unbuffered '
+        def download_status:
+            [splits(" +") | select(. != "")] as $column
+            | if $column[1] == "0" then "↓ connecting"
+              elif ($column | length) >= 12 then
+                  "↓ \($column[0])% of \($column[1]) · \($column[11])/s · \($column[10]) left"
+              else "↓ \($column[0])% of \($column[1])"
+              end;
+        if startswith("@nix ") then
+            (ltrimstr("@nix ") | try fromjson catch null) as $event
+            | if ($event | type) != "object" or $event.action != "result" or $event.type != 101 then .
+              elif ($event.fields[0] | test("^ *[0-9]+ +[0-9.]+[kMGTP]? +[0-9]+ +[0-9.]+[kMGTP]? ")) then
+                  "@nix " + ({action: "result", id: $event.id, type: 104, fields: [$event.fields[0] | download_status]} | tojson)
+              else empty
+              end
+        else .
+        end'
+}
+
+# Prints the readable part of a Nix JSON log: the lines nixos-rebuild wrote itself, then every
+# message Nix logged at error or warning level, with colour codes removed.
+summarize_nix_log() {
+    grep -v '^@nix ' "$1"
+    sed -n 's/^@nix //p' "$1" \
+        | jq -r 'select(.action == "msg" and .level <= 1) | .msg' \
+        | sed 's/\x1b\[[0-9;]*m//g'
 }
 
 usage() {

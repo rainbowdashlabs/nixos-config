@@ -38,13 +38,14 @@ in
         fastfetch
         kdePackages.yakuake # terminal
         kdePackages.kcalc
-        btop
+        (import ../../packages/btop { inherit pkgs; })
         # cli tools
         bash
         less
         bat
         tldr
         wget
+        wl-clipboard
         # development
         gnumake
         typora

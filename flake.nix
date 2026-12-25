@@ -13,7 +13,7 @@
       url = "github:NixOS/nixos-hardware";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    affinity-nix.url = "github:mrshmllow/affinity-nix";
+    affinity-nix.url = "github:mrshmllow/affinity-nix/188d9365326b8f820e5c2c46069566ef3dfe3330";
     plasma-manager = {
       url = "github:nix-community/plasma-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -53,7 +53,7 @@
       devShells.x86_64-linux.default = let
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
       in pkgs.mkShell {
-        packages = [ pkgs.jq ];
+        packages = [ pkgs.jq pkgs.nix-output-monitor ];
       };
     };
 }

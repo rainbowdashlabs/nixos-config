@@ -46,6 +46,10 @@
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
       };
 
+      packages.x86_64-linux.ultrastar-cyberdeck = import ./src/packages/ultrastar-cyberdeck {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
+
       packages.x86_64-linux.candy-icons-cyberdeck = import ./src/packages/candy-icons-cyberdeck {
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
       };

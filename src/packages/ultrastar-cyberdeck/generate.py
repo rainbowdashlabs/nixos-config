@@ -374,7 +374,7 @@ def navigation_key():
         "right": [(0.7, 0.5), (0.36, 0.28), (0.36, 0.72)],
     }
     for direction, (x, y) in places.items():
-        small = keycap(key_shape(key, key, 5, 12), (key, key))
+        small = keycap(key_shape(key, key, 5, 12), (key, key + 8))
 
         def draw_arrow(draw, points=arrows[direction]):
             draw.polygon([(px * key, py * key) for px, py in points], fill=TEXT + (255,))

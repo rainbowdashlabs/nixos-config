@@ -5,6 +5,7 @@
     [
       ./affinity.nix
       ./firefox.nix
+      ./jetbrains.nix
       ./misc.nix
       ./steam.nix
       ./threema.nix

@@ -19,8 +19,34 @@ segmentOnImage = Image("segment-on.png");
 segmentOffImage = Image("segment-off.png");
 segmentFullImage = Image("segment-full.png");
 
+if (booting)
+  {
+    logMode = "boot";
+    logEntries = bootEntries;
+  }
+else
+  {
+    logMode = "shutdown";
+    logEntries = shutdownEntries;
+  }
+logLines = 6;
+logHeaderImage = Image("log-header-" + logMode + ".png");
+logSumImage = Image("log-sum.png");
+logOkImage = Image("log-ok.png");
+for (i = 0; i < 16; i++)
+  hexImage[i] = Image("log-hex-" + i + ".png");
+for (i = 0; i < 4; i++)
+  spinImage[i] = Image("log-spin-" + i + ".png");
+for (i = 0; i < logEntries; i++)
+  {
+    entryActiveImage[i] = Image("log-" + logMode + "-" + i + "-active.png");
+    entryDoneImage[i] = Image("log-" + logMode + "-" + i + "-done.png");
+  }
+logLineHeight = logOkImage.GetHeight() + logLineGap;
+logHeight = logHeaderImage.GetHeight() + 4 + logLines * logLineHeight;
+
 totalHeight = sigilImage.GetHeight() + 24 + wordmarkImage.GetHeight() + 12 + ruleImage.GetHeight() + 28
-    + segmentOnImage.GetHeight() + 14 + labelBootImage.GetHeight();
+    + segmentOnImage.GetHeight() + 14 + labelBootImage.GetHeight() + 22 + logHeight;
 centerX = Window.GetX() + Window.GetWidth() / 2;
 top = Window.GetY() + Window.GetHeight() / 2 - totalHeight / 2;
 
@@ -29,6 +55,8 @@ wordmarkY = sigilY + sigilImage.GetHeight() + 24;
 ruleY = wordmarkY + wordmarkImage.GetHeight() + 12;
 barY = ruleY + ruleImage.GetHeight() + 28;
 labelY = barY + segmentOnImage.GetHeight() + 14;
+logY = labelY + labelBootImage.GetHeight() + 22;
+promptY = logY + logHeight + 24;
 barX = centerX - barWidth / 2;
 
 sigil = Sprite(sigilImage);
@@ -64,6 +92,32 @@ label.SetOpacity(0);
 labelOnline = 0;
 shownLit = -1;
 shownFull = 0;
+
+logHeader = Sprite(logHeaderImage);
+logHeader.SetPosition(barX, logY, 1);
+logHeader.SetOpacity(0);
+sumDigitsX = barX + barWidth - 8 * hexCellWidth;
+logSum = Sprite(logSumImage);
+logSum.SetPosition(sumDigitsX - logSumImage.GetWidth(), logY, 1);
+logSum.SetOpacity(0);
+for (i = 0; i < 8; i++)
+  {
+    sumDigit[i] = Sprite(hexImage[Math.Int(Math.Random() * 16)]);
+    sumDigit[i].SetPosition(sumDigitsX + i * hexCellWidth, logY, 1);
+    sumDigit[i].SetOpacity(0);
+  }
+for (i = 0; i < logLines; i++)
+  {
+    lineY = logY + logHeaderImage.GetHeight() + 4 + i * logLineHeight;
+    logLine[i] = Sprite();
+    logLine[i].SetPosition(barX, lineY, 1);
+    logResult[i] = Sprite();
+    logResult[i].SetPosition(barX + barWidth - logOkImage.GetWidth(), lineY, 1);
+  }
+shownLogged = 0;
+shownLogComplete = 0;
+spinFrame = 0;
+nextSpin = 0;
 
 frame = 0;
 glitchFrames = 0;
@@ -131,10 +185,77 @@ fun animateBar()
   }
 
 /**
+  Returns how many log entries have started. While booting they follow the bar, and every entry is
+  in once the boot is online. At shutdown there is no progress, so a new entry starts every 15
+  frames, about a third of a second, and the last one keeps running until the screen goes dark.
+*/
+fun loggedEntries()
+  {
+    if (frame < 50) return 0;
+    if (booting)
+      {
+        if (labelOnline) return logEntries;
+        return clamp(Math.Int(shownProgress * logEntries) + 1, 1, logEntries);
+      }
+    return clamp(Math.Int((frame - 50) / 15) + 1, 1, logEntries);
+  }
+
+/**
+  Shows the last `logLines` started entries, oldest at the top and fading with age. The newest
+  entry sits in the bottom slot and spins; the ones above it are done and show "OK". The spinner
+  and the checksum change every five frames until the boot is online.
+*/
+fun animateLog()
+  {
+    logged = loggedEntries();
+    complete = booting && labelOnline;
+    if (logged != shownLogged || complete != shownLogComplete)
+      {
+        global.shownLogged = logged;
+        global.shownLogComplete = complete;
+        for (i = 0; i < logLines; i++)
+          {
+            entry = logged - logLines + i;
+            if (entry < 0)
+              {
+                logLine[i].SetOpacity(0);
+                logResult[i].SetOpacity(0);
+              }
+            else
+              {
+                done = complete || entry < logged - 1;
+                if (done)
+                  {
+                    logLine[i].SetImage(entryDoneImage[entry]);
+                    logResult[i].SetImage(logOkImage);
+                  }
+                else
+                  {
+                    logLine[i].SetImage(entryActiveImage[entry]);
+                    logResult[i].SetImage(spinImage[spinFrame]);
+                  }
+                age = logLines - 1 - i;
+                opacity = clamp(1 - age * 0.14, 0.3, 1);
+                logLine[i].SetOpacity(opacity);
+                logResult[i].SetOpacity(opacity);
+              }
+          }
+      }
+
+    if (complete || logged == 0 || frame < nextSpin) return;
+    global.nextSpin = frame + 5;
+    global.spinFrame++;
+    if (spinFrame > 3) global.spinFrame = 0;
+    logResult[logLines - 1].SetImage(spinImage[spinFrame]);
+    for (i = 0; i < 8; i++)
+      sumDigit[i].SetImage(hexImage[Math.Int(Math.Random() * 16)]);
+  }
+
+/**
   Runs every frame: the sigil fades in, the wordmark comes up with a chromatic glitch and glitches
   again now and then, and while booting the 25-segment bar follows the boot progress, turning
   off-magenta when full. At shutdown and reboot there is no progress, so the bar stays hidden and the
-  label shows "SHUTTING DOWN".
+  label shows "SHUTTING DOWN". Below it runs the boot or shutdown log.
 */
 fun refresh()
   {
@@ -149,6 +270,10 @@ fun refresh()
         wordmark.SetOpacity(reveal);
         rule.SetOpacity(reveal);
         label.SetOpacity(reveal);
+        logHeader.SetOpacity(reveal);
+        logSum.SetOpacity(reveal * 0.7);
+        for (i = 0; i < 8; i++)
+          sumDigit[i].SetOpacity(reveal * 0.7);
         if (booting)
           for (i = 0; i < segments; i++)
             segment[i].SetOpacity(reveal);
@@ -156,6 +281,7 @@ fun refresh()
       }
 
     if (booting) animateBar();
+    animateLog();
   }
 
 fun bootProgress(duration, progress)
@@ -180,6 +306,7 @@ fun quit()
     global.targetProgress = 1;
     global.shownProgress = 1;
     animateBar();
+    animateLog();
   }
 
 Plymouth.SetRefreshFunction(refresh);
@@ -207,12 +334,12 @@ fun displayPassword(prompt, bullets)
     stars = "";
     for (i = 0; i < bullets; i++)
       stars += "*";
-    showText(promptSprite, prompt + "  " + stars, labelY + 48, 0.0, 0.94, 1.0);
+    showText(promptSprite, prompt + "  " + stars, promptY, 0.0, 0.94, 1.0);
   }
 
 fun displayQuestion(prompt, entry)
   {
-    showText(promptSprite, prompt + "  " + entry, labelY + 48, 0.0, 0.94, 1.0);
+    showText(promptSprite, prompt + "  " + entry, promptY, 0.0, 0.94, 1.0);
   }
 
 fun displayNormal()
@@ -222,7 +349,7 @@ fun displayNormal()
 
 fun displayMessage(text)
   {
-    showText(messageSprite, text, labelY + 80, 0.36, 0.44, 0.5);
+    showText(messageSprite, text, promptY + 32, 0.36, 0.44, 0.5);
   }
 
 fun hideMessage(text)

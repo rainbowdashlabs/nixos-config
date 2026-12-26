@@ -21,7 +21,8 @@
   `share/color-schemes/Cyberdeck.colors` and `share/konsole/Cyberdeck.colorscheme` are the colour
   schemes for Qt/KDE apps and Konsole.
   `share/plymouth/themes/cyberdeck` is the boot splash, a Plymouth script theme with its artwork
-  rendered from SVG at build time.
+  rendered from SVG at build time; the pieces of its boot and shutdown log come from
+  `plymouth/generate.py`, in Hack like the monospace text of the login splash.
   `share/refind/themes/cyberdeck` is the rEFInd theme: background, selection frames, entry and tool
   icons and a bitmap label font, all rendered from SVG by `refind/generate.py`.
   The licence covers the bundled fonts.
@@ -80,7 +81,12 @@ pkgs.stdenvNoCC.mkDerivation {
     pkgs.python3
   ];
 
-  FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ fontDir ]; };
+  FONTCONFIG_FILE = pkgs.makeFontsConf {
+    fontDirectories = [
+      fontDir
+      pkgs.hack-font
+    ];
+  };
 
   dontBuild = true;
 
@@ -132,7 +138,12 @@ pkgs.stdenvNoCC.mkDerivation {
     theme=$out/share/plymouth/themes/cyberdeck
     install -d $theme
     substitute plymouth/cyberdeck.plymouth $theme/cyberdeck.plymouth --replace-fail @themeDir@ $theme
-    cp plymouth/cyberdeck.script $theme/
+    PYTHONPATH=. python3 plymouth/generate.py $TMPDIR/plymouth-log
+    cat $TMPDIR/plymouth-log/log.script plymouth/cyberdeck.script > $theme/cyberdeck.script
+    for svg in $TMPDIR/plymouth-log/*.svg; do
+      name=$(basename "$svg" .svg)
+      rsvg-convert "$svg" -o "$theme/$name.png"
+    done
     fill() {
       sed -e "s|@fill@|$2|" -e "s|@text@|''${3:-}|" "plymouth/$1.svg.in" > "$TMPDIR/$1.svg"
       rsvg-convert "$TMPDIR/$1.svg" -o "$4"

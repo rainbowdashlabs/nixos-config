@@ -11,6 +11,7 @@ pkgs.writeShellApplication {
     findutils
     gnused
     gawk
+    gnugrep
     (import ../concept-link { inherit pkgs; })
   ];
   text = ''

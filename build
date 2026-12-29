@@ -11,7 +11,9 @@ mkdir -p "$LOG_DIR"
 LOG_FILE="$LOG_DIR/build-$(date +%Y%m%d-%H%M%S).log"
 echo "Logging to $LOG_FILE"
 
-export NIX_CONFIG="experimental-features = nix-command flakes"
+export NIX_CONFIG="${NIX_CONFIG:+$NIX_CONFIG
+}experimental-features = nix-command flakes"
+export NIX_REMOTE=daemon
 
 # Anything that needs the invoking user's credentials or must not leave root-owned files behind
 # runs as the invoking user rather than as root: git (see as_user_git), and every Nix command that

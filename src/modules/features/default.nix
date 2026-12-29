@@ -11,6 +11,7 @@
       ./networking.nix
       ./openlogi.nix
       ./flakes.nix
+      ./nix-builds.nix
       ./vpn.nix
       ./cyberdeck.nix
       ./remote-access.nix

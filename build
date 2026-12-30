@@ -58,7 +58,11 @@ update_submodules() {
         branch=$(git config -f "$toplevel/.gitmodules" "submodule.$name.branch" 2>/dev/null || true)
         [ -n "$branch" ] || branch=main
         if ! git diff --quiet HEAD 2>/dev/null; then
-            echo "  $displaypath: uncommitted changes, left detached"
+            if [ "$(git symbolic-ref -q --short HEAD)" = "$branch" ]; then
+                echo "  $displaypath: uncommitted changes, left as is on $branch"
+            else
+                echo "  $displaypath: uncommitted changes, not on $branch"
+            fi
         elif git checkout -q "$branch" 2>/dev/null; then
             git merge --ff-only -q "origin/$branch" 2>/dev/null || true
         else

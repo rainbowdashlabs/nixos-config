@@ -6,7 +6,7 @@
   `command git clone` always does. Clone and move record each repository in a manifest in the assets
   checkout, so `git place sync` gives every machine the same dev tree. `git place remove` deletes a
   repository together with its entry once all of its work is pushed, and the shell leaves the deleted
-  directory.
+  directory. Every manifest change is committed in the assets checkout, without pushing.
 
   `concept-link` keeps each repository's .concept folder in Nextcloud and leaves a symlink in the
   repository, so concepts follow to every machine without being committed. `concept-link add` does

@@ -17,6 +17,9 @@ repository's concept folder with concept-link. Clone-here records only clones in
 have a remote address, and leaves out hidden folders and clones inside another repository. The final path is printed on stdout, everything
 else goes to stderr.
 
+Every change to the manifest is committed in the repository that holds it, without pushing. The
+commit contains only the manifest.
+
 Remove takes the current repository when no directory is given, and asks before deleting. It refuses
 uncommitted changes, stashes, unpushed commits and linked worktrees, in submodules too. For a
 repository that is already gone it only drops the manifest entry. Concepts stay in the store.
@@ -38,6 +41,28 @@ record() {
     [ -z "$url" ] || printf '%s\t%s\n' "$rel" "$url"
   } | sort -u >"$manifest.tmp"
   mv "$manifest.tmp" "$manifest"
+}
+
+commit_manifest() {
+  local message=$1 dir file
+  [ -n "$manifest" ] && [ -f "$manifest" ] || return 0
+  dir=$(dirname "$manifest")
+  file=$(basename "$manifest")
+  git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 || return 0
+  [ -n "$(git -C "$dir" status --porcelain -- "$file")" ] || return 0
+  if ! git -C "$dir" symbolic-ref -q HEAD >/dev/null; then
+    echo "git place: manifest not committed, $dir is not on a branch" >&2
+    return 0
+  fi
+  if ! git -C "$dir" add -- "$file" >&2; then
+    echo "git place: manifest not committed, cannot stage $manifest" >&2
+  elif git -C "$dir" commit --quiet --only -m "$message" -- "$file" >&2; then
+    echo "committed the manifest: $message" >&2
+  elif git -C "$dir" commit --quiet --no-gpg-sign --only -m "$message" -- "$file" >&2; then
+    echo "committed the manifest unsigned: $message" >&2
+  else
+    echo "git place: could not commit $manifest" >&2
+  fi
 }
 
 remote_of() {
@@ -151,6 +176,7 @@ cmd_clone() {
     exit 1
   fi
   record "${target#"$dev_root"/}" "$url"
+  commit_manifest "Add ${target#"$dev_root"/} to dev tree"
   concept-link repo "$target" || true
   printf '%s\n' "$target"
 }
@@ -173,6 +199,7 @@ record_clone() {
   esac
   record "$rel" "$url"
   echo "recorded $rel in the manifest" >&2
+  commit_manifest "Add $rel to dev tree"
   concept-link repo "$target" || true
 }
 
@@ -224,6 +251,7 @@ cmd_move() {
   rmdir -p --ignore-fail-on-non-empty "$(dirname "$current")" 2>/dev/null || true
   echo "moved $current -> $target" >&2
   record "${target#"$dev_root"/}" "$(remote_of "$target")" "${current#"$dev_root"/}"
+  commit_manifest "Move ${current#"$dev_root"/} to ${target#"$dev_root"/} in dev tree"
   concept-link moved "$current" "$target" || true
   printf '%s\n' "$target"
 }
@@ -279,6 +307,7 @@ forget() {
   [ -n "$manifest" ] && [ -f "$manifest" ] || die "no such repository: $target"
   cut -f1 "$manifest" | grep -qxF -- "$rel" || die "neither on disk nor in the manifest: $target"
   record "$rel" ""
+  commit_manifest "Remove $rel from dev tree"
   echo "$target is already gone, dropped it from the manifest" >&2
   existing_parent "$target"
 }
@@ -329,6 +358,7 @@ cmd_remove() {
   cd "$dev_root"
   rm -rf -- "$target"
   record "${target#"$dev_root"/}" ""
+  commit_manifest "Remove ${target#"$dev_root"/} from dev tree"
   rmdir -p --ignore-fail-on-non-empty "$(dirname "$target")" 2>/dev/null || true
   echo "removed $target" >&2
   existing_parent "$target"
@@ -369,6 +399,7 @@ cmd_scan() {
     count=$((count + 1))
   done < <(repositories)
   echo "recorded $count repositories in $manifest" >&2
+  commit_manifest "Update dev tree manifest"
 }
 
 case ${1:-} in
